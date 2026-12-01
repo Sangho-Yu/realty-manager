@@ -114,6 +114,12 @@
         <span>🏛️ 토지거래허가서</span>
       </a>
 
+      <button onclick="openZigbangWebApp()"
+        class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center gap-1.5 transition shadow-sm"
+        title="직방 아파트 가격제안 자동분석 · 500자 제안서 발송 · 열람 고객 홍보문자 CRM 실행">
+        <span>🏷️ 직방 가격제안·문자</span>
+      </button>
+
       <button onclick="openDealManagerModal()"
         class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 flex items-center gap-1.5 transition"
         title="저장된 거래 데이터 목록 및 허가서 연동 관리">
@@ -168,6 +174,10 @@
         class="px-2.5 py-1 bg-teal-600 hover:bg-teal-500 rounded font-bold transition flex items-center gap-1 shadow-xs text-white">
         <span>🏛️ 토지거래허가 8P</span>
       </a>
+      <button onclick="openZigbangWebApp()"
+        class="px-2.5 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded font-bold transition flex items-center gap-1 shadow-xs">
+        <span>🏷️ 직방 가격제안</span>
+      </button>
       <button onclick="openDealManagerModal()"
         class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 rounded font-bold transition flex items-center gap-1">
         <span>📂 저장된 거래 (<span id="rootDealCountBadge">0</span>건)</span>
@@ -2778,6 +2788,34 @@
     </div>
   </div>
 
+  <script>
+    async function openZigbangWebApp() {
+      const targetUrl = "http://localhost:8787";
+      const healthUrl = "http://127.0.0.1:8787/api/status";
+
+      // 1) 이미 직방 웹앱 서버(run_webapp.bat)가 켜져 있으면 즉시 새 탭으로 열기
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 1200);
+        const res = await fetch(healthUrl, { mode: "cors", signal: ctrl.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          window.open(targetUrl, "_blank");
+          return;
+        }
+      } catch (e) {}
+
+      // 2) 서버가 꺼져 있으면 Windows 사용자 프로토콜(realty-zigbang://launch)로 run_webapp.bat 자동 실행
+      if (typeof showToast === "function") {
+        showToast("직방 통합관리 웹앱(run_webapp.bat)을 자동 실행합니다...", "info");
+      }
+      const launcher = document.createElement("iframe");
+      launcher.style.display = "none";
+      launcher.src = "realty-zigbang://launch";
+      document.body.appendChild(launcher);
+      setTimeout(() => launcher.remove(), 3000);
+    }
+  </script>
 </body>
 
 </html>
