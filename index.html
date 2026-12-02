@@ -130,13 +130,13 @@
         <span>📂 거래목록 (<span id="headerDealCountBadge">0</span>)</span>
       </button>
 
-      <button onclick="handleGoogleAuthClick()" id="btnGoogleAuth"
+      <button onclick="handlePrimaryStorageConnect()" id="btnGoogleAuth"
         class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 transition shadow-sm">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
             d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
         </svg>
-        <span id="btnGoogleAuthText">Google Drive 로그인 연결</span>
+        <span id="btnGoogleAuthText">작업 폴더 연결</span>
       </button>
 
       <button onclick="initializeStandardStructure()"
@@ -185,19 +185,19 @@
     </div>
   </div>
 
-  <!-- 2. 미로그인 시 원클릭 로그인 안내 배너 -->
+  <!-- 2. 미연결 시 원클릭 연결 안내 배너 -->
   <div id="authPromptBanner"
     class="bg-blue-50 border-b border-blue-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-blue-900 shrink-0">
-    <div class="flex items-center gap-2">
-      <span>🔐 <strong>Google Drive API 직접 연동 모드:</strong> 구글 계정으로 로그인하면 지정한 작업 폴더(<code
-          id="bannerRootFolderName">부동산업무</code>)에 즉시 연결됩니다.</span>
+    <div id="authBannerMessage" class="flex items-center gap-2 flex-wrap">
+      <span>🔐 <strong>저장소 연결 대기 중:</strong> PC 로컬 폴더 또는 구글 계정으로 연결해 주세요. (<code
+          id="bannerRootFolderName">부동산업무</code>)</span>
     </div>
-    <div class="flex items-center gap-2">
+    <div id="authBannerActions" class="flex items-center gap-2 flex-wrap">
       <button onclick="openSettingsModal()"
         class="px-2.5 py-1 bg-white border border-blue-300 hover:bg-blue-100 text-blue-800 rounded-lg font-semibold">⚙️
         사무소·폴더 설정</button>
-      <button onclick="handleGoogleAuthClick()"
-        class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold shadow-xs">지금 구글 계정으로 연결</button>
+      <button onclick="handlePrimaryStorageConnect()"
+        class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold shadow-xs">지금 연결하기</button>
     </div>
   </div>
 
@@ -399,24 +399,33 @@
         </div>
 
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-          <label class="block font-bold text-slate-800">4. Google Drive 작업 폴더 지정 (선택)</label>
-          <p class="text-[11px] text-slate-500 leading-relaxed">
-            비워두시면 내 드라이브 최상위에 <strong>[부동산업무]</strong> 폴더가 자동 생성됩니다.<br />
-            이미 사용 중인 특정 폴더를 연결하려면 구글 드라이브에서 해당 폴더를 연 뒤 <strong>주소창 URL 또는 폴더 ID</strong>를 붙여넣으세요.
+          <label class="block font-bold text-slate-800">4. 작업 폴더 연결 방식 안내</label>
+          <p class="text-[11px] text-slate-600 leading-relaxed">
+            • <strong>PC (크롬·엣지):</strong> 컴퓨터의 폴더(예: 구글 드라이브 데스크톱 앱이 동기화하는 <code>내 드라이브\부동산업무</code>)를 한 번 지정하면 이후 클릭 없이 바로 열립니다.<br />
+            • <strong>모바일 · 외부 기기:</strong> Google 로그인으로 드라이브의 작업 폴더에 직접 연결됩니다.
           </p>
-          <input type="text" id="welCustomFolderInput"
-            placeholder="예: https://drive.google.com/drive/folders/1AbCdEfG... (비우면 자동생성)"
-            class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono text-[11px] bg-white" />
+          <div class="pt-1">
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Google 로그인 모드 전용 폴더 URL/ID (선택 · 비우면 [부동산업무] 자동생성)</label>
+            <input type="text" id="welCustomFolderInput"
+              placeholder="예: https://drive.google.com/drive/folders/1AbCdEfG... (비우면 자동생성)"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono text-[11px] bg-white" />
+          </div>
         </div>
       </div>
 
-      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
         <button onclick="skipWelcomeSetup()" class="px-3 py-1.5 text-xs text-slate-500 hover:text-slate-800">기본값으로
           건너뛰기</button>
-        <button onclick="completeWelcomeSetup()"
-          class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm flex items-center gap-1.5">
-          <span>✓ 설정 저장 후 Google Drive 연결</span>
-        </button>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btnWelcomeLocalConnect" onclick="completeWelcomeSetup('local')"
+            class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-sm flex items-center gap-1.5">
+            <span>💻 저장 후 PC 로컬 폴더 선택</span>
+          </button>
+          <button id="btnWelcomeGdriveConnect" onclick="completeWelcomeSetup('gdrive')"
+            class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm flex items-center gap-1.5">
+            <span>☁️ 저장 후 Google 로그인 연결</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -568,7 +577,7 @@
 
         <div id="wizardStep3" class="hidden space-y-3">
           <div class="bg-slate-100 p-3 rounded-xl border border-slate-200">
-            <div class="text-[11px] text-slate-500">생성될 구글 드라이브 폴더 위치 및 이름:</div>
+            <div class="text-[11px] text-slate-500">생성될 작업 폴더 위치 및 이름:</div>
             <div id="wizPreviewParentPath" class="font-mono text-[11px] text-blue-700 mt-0.5"></div>
             <div id="wizPreviewFolderName" class="font-bold text-sm text-slate-900 mt-1"></div>
           </div>
@@ -590,8 +599,7 @@
           <button id="btnWizNext" onclick="wizardNext()"
             class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold">다음 단계 ▶</button>
           <button id="btnWizFinish" onclick="executeWizardCreate()"
-            class="hidden px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold">✓ 구글
-            드라이브에 생성</button>
+            class="hidden px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold">✓ 작업 폴더에 생성</button>
         </div>
       </div>
     </div>
@@ -689,7 +697,7 @@
         </div>
 
         <div class="bg-slate-100 p-2.5 rounded-lg border border-slate-200">
-          <div class="text-[11px] text-slate-500">구글 드라이브에 저장될 최종 표준 파일명:</div>
+          <div class="text-[11px] text-slate-500">저장될 최종 표준 파일명:</div>
           <div id="finalFileNamePreview" class="font-mono font-bold text-blue-800 mt-0.5 break-all">-</div>
         </div>
       </div>
@@ -698,8 +706,8 @@
         <button onclick="closeModal('uploadModal')"
           class="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-900">취소</button>
         <button onclick="executeFileUpload()"
-          class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-sm">구글 드라이브에
-          업로드</button>
+          class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow-sm">서류 저장 ·
+          등록</button>
       </div>
     </div>
   </div>
@@ -722,34 +730,74 @@
             class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold" />
         </div>
 
-        <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 space-y-2.5">
-          <label class="block font-bold text-blue-950">2. Google Drive 작업 폴더 위치 지정 *</label>
-          <div class="flex flex-wrap gap-4">
-            <label class="flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
-              <input type="radio" name="cfgRootMode" value="auto" onchange="toggleCfgRootModeUI()" checked
+        <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 space-y-3">
+          <label class="block font-bold text-blue-950">2. 저장소 연결 방식 및 작업 폴더 지정 *</label>
+          <div class="space-y-1.5">
+            <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-800">
+              <input type="radio" name="cfgStorageMode" value="auto" onchange="toggleCfgStorageModeUI()" checked
                 class="text-blue-600" />
-              <span>내 드라이브 최상위에 폴더명 자동 생성/연결</span>
+              <span>🔄 기기별 자동 선택 (권장: PC는 로컬폴더 · 모바일은 구글로그인)</span>
             </label>
-            <label class="flex items-center gap-1.5 cursor-pointer font-semibold text-blue-800">
-              <input type="radio" name="cfgRootMode" value="customId" onchange="toggleCfgRootModeUI()"
+            <label class="flex items-center gap-2 cursor-pointer font-semibold text-blue-900">
+              <input type="radio" name="cfgStorageMode" value="local" onchange="toggleCfgStorageModeUI()"
                 class="text-blue-600" />
-              <span>기존 Google Drive 폴더 링크(URL) 또는 ID 직접 지정</span>
+              <span>💻 PC 로컬 드라이브 폴더 지정 (구글 드라이브 데스크톱 자동 연동)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer font-semibold text-emerald-900">
+              <input type="radio" name="cfgStorageMode" value="gdrive" onchange="toggleCfgStorageModeUI()"
+                class="text-blue-600" />
+              <span>☁️ Google Drive 로그인 연결 (모바일 · 외부 기기용)</span>
             </label>
           </div>
 
-          <div id="cfgRootAutoBox">
-            <input type="text" id="cfgRootFolderName" placeholder="예: 부동산업무"
-              class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold bg-white" />
-            <p class="text-[11px] text-slate-500 mt-1">구글 드라이브 루트(내 드라이브) 바로 아래에서 위 이름의 폴더를 찾고, 없으면 자동 생성합니다.</p>
-          </div>
-
-          <div id="cfgRootCustomBox" class="hidden space-y-1.5">
-            <input type="text" id="cfgCustomFolderUrl"
-              placeholder="예: https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOpQrStUvWxYz 또는 폴더 ID"
-              class="w-full border border-blue-300 rounded-lg px-3 py-2 font-mono text-[11px] bg-white" />
-            <p class="text-[11px] text-blue-800 leading-relaxed">
-              💡 구글 드라이브 웹에서 원하는 기존 폴더(깊은 하위폴더도 가능)에 들어간 뒤 <strong>브라우저 주소창의 URL을 그대로 복사해 붙여넣으세요.</strong>
+          <div id="cfgLocalFolderBox" class="bg-white border border-blue-200 rounded-lg p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-[11px] text-slate-700">
+                현재 지정된 로컬 폴더: <strong id="cfgLocalFolderStatus" class="text-blue-700">미지정</strong>
+              </div>
+              <button type="button" onclick="pickLocalRootFolderFromSettings()"
+                class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[11px] font-bold shadow-xs">
+                📁 로컬 작업 폴더 선택 / 변경
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              💡 PC용 Google Drive 앱이 설치되어 있다면 <strong><code>G:\내 드라이브\부동산업무</code></strong> 등 동기화 폴더를 지정하세요.<br />
+              권한 확인 창에서 <strong>'방문할 때마다 허용'</strong>을 선택하면 이후 브라우저를 열 때마다 클릭 없이 자동 연결됩니다.
             </p>
+          </div>
+
+          <div id="cfgGdriveFolderBox" class="bg-white border border-emerald-200 rounded-lg p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span class="font-bold text-emerald-900">☁️ Google Drive 클라우드 폴더 설정</span>
+              <span id="cfgGdriveHintStatus" class="text-slate-500"></span>
+            </div>
+            <div class="flex flex-wrap gap-4">
+              <label class="flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
+                <input type="radio" name="cfgRootMode" value="auto" onchange="toggleCfgRootModeUI()" checked
+                  class="text-blue-600" />
+                <span>내 드라이브 최상위에 폴더명 자동 생성/연결</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer font-semibold text-blue-800">
+                <input type="radio" name="cfgRootMode" value="customId" onchange="toggleCfgRootModeUI()"
+                  class="text-blue-600" />
+                <span>기존 Google Drive 폴더 링크(URL) 또는 ID 직접 지정</span>
+              </label>
+            </div>
+
+            <div id="cfgRootAutoBox">
+              <input type="text" id="cfgRootFolderName" placeholder="예: 부동산업무"
+                class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold bg-white" />
+              <p class="text-[11px] text-slate-500 mt-1">구글 드라이브 루트(내 드라이브) 바로 아래에서 위 이름의 폴더를 찾고, 없으면 자동 생성합니다.</p>
+            </div>
+
+            <div id="cfgRootCustomBox" class="hidden space-y-1.5">
+              <input type="text" id="cfgCustomFolderUrl"
+                placeholder="예: https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOpQrStUvWxYz 또는 폴더 ID"
+                class="w-full border border-blue-300 rounded-lg px-3 py-2 font-mono text-[11px] bg-white" />
+              <p class="text-[11px] text-blue-800 leading-relaxed">
+                💡 구글 드라이브 웹에서 원하는 기존 폴더(깊은 하위폴더도 가능)에 들어간 뒤 <strong>브라우저 주소창의 URL을 그대로 복사해 붙여넣으세요.</strong>
+              </p>
+            </div>
           </div>
         </div>
 
@@ -811,16 +859,23 @@
   <div id="cloudInfoModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
       <div class="bg-indigo-700 text-white px-5 py-3.5 flex items-center justify-between">
-        <h2 class="text-sm font-bold">📱 Google Drive API 연동 및 타 사무소 배포 안내</h2>
+        <h2 class="text-sm font-bold">📱 PC 로컬폴더 + 모바일 Google Drive 투트랙 연동 안내</h2>
         <button onclick="closeModal('cloudInfoModal')"
           class="text-indigo-200 hover:text-white text-lg leading-none">&times;</button>
       </div>
 
       <div class="p-5 overflow-y-auto custom-scrollbar space-y-4 text-xs">
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1.5">
-          <div class="font-bold text-emerald-900">✅ 서버 비용 0원 · 개인정보 완전 분리 구조</div>
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 space-y-1.5">
+          <div class="font-bold text-blue-900">💻 PC 사용 시: 로컬 폴더 지정 (구글 드라이브 데스크톱 자동 동기화)</div>
           <p class="text-slate-700 leading-relaxed">
-            이 웹앱은 별도 서버에 고객 서류를 저장하지 않고, <strong>로그인한 각 중개사무소 대표님의 본인 Google Drive</strong>에 직접 폴더와 서류를 생성합니다.
+            PC(크롬·엣지)에서는 <strong>Google Drive 데스크톱 앱이 동기화하는 내 PC 폴더(예: <code>G:\내 드라이브\부동산업무</code>)</strong>를 한 번만 지정하면 됩니다. 권한 창에서 <strong>'방문할 때마다 허용'</strong>을 선택하면 브라우저를 다시 열어도 로그인 없이 바로 열립니다.
+          </p>
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1.5">
+          <div class="font-bold text-emerald-900">📱 모바일 · 외부 PC 사용 시: Google 로그인 연결</div>
+          <p class="text-slate-700 leading-relaxed">
+            모바일이나 다른 PC에서는 Google 계정 로그인으로 동일한 <code>부동산업무</code> 폴더 및 거래 목록(<code>realty_deals.json</code>)에 바로 접근합니다. 한 번 로그인하면 1시간 동안 토큰이 유지되며 계정이 기억되어 재연결도 간편합니다.
           </p>
         </div>
 
@@ -830,7 +885,7 @@
             <li>Google Cloud Console의 <strong>OAuth 동의 화면 ➔ 대상</strong>에서 <strong>[앱 게시 (Publish App)]</strong>를 눌러 전체
               사용자에게 오픈합니다.</li>
             <li>배포받을 사무소에 웹앱 주소(<code>https://sangho-yu.github.io/realty-manager/</code>)를 공유합니다.</li>
-            <li>처음 접속한 사용자에게는 <strong>초기 설정 팝업</strong>이 자동으로 열려 상호명·법정동·주력 단지 및 작업 폴더를 바로 지정하고 구글 로그인만으로 즉시 사용할 수 있습니다.
+            <li>처음 접속한 사용자에게는 <strong>초기 설정 팝업</strong>이 자동으로 열려 상호명·법정동·주력 단지 및 작업 폴더 방식을 바로 지정하고 즉시 사용할 수 있습니다.
             </li>
           </ol>
         </div>
@@ -889,6 +944,7 @@
 
     const DEFAULT_CONFIG = {
       agencyName: "부동산이즈 두산공인중개사사무소",
+      storageMode: "auto",
       rootFolderName: "부동산업무",
       customRootFolderId: "",
       dongs: ["호계동", "평촌동", "비산동", "관양동"],
@@ -941,12 +997,23 @@
     let agencyConfig = initLoadResult.config;
 
     function applyConfigToUI() {
-      const displayRoot = agencyConfig.rootFolderName || "부동산업무";
+      const mode = getEffectiveStorageMode();
+      const displayRoot = getDisplayRootName();
       document.title = `${agencyConfig.agencyName} | 서류·폴더 통합 관리`;
       document.getElementById('headerAgencyTitle').textContent = agencyConfig.agencyName;
-      document.getElementById('headerSubtitleText').textContent = `Google Drive API v3 직접 호출 · 초고속 실시간 동기화 (${displayRoot})`;
-      document.getElementById('bannerRootFolderName').textContent = agencyConfig.customRootFolderId ? `${displayRoot} (직접지정 폴더)` : displayRoot;
-      document.getElementById('sidebarRootTitle').textContent = `GOOGLE DRIVE (${displayRoot})`;
+      document.getElementById('headerSubtitleText').textContent = mode === 'local'
+        ? `PC 로컬 폴더 직접 연동 · Google Drive 데스크톱 자동 동기화 (${displayRoot})`
+        : `Google Drive API v3 직접 호출 · 초고속 실시간 동기화 (${displayRoot})`;
+      const bannerRootEl = document.getElementById('bannerRootFolderName');
+      if (bannerRootEl) {
+        bannerRootEl.textContent = agencyConfig.customRootFolderId ? `${displayRoot} (직접지정 폴더)` : displayRoot;
+      }
+      document.getElementById('sidebarRootTitle').textContent = mode === 'local'
+        ? `PC 로컬 폴더 (${displayRoot})`
+        : `GOOGLE DRIVE (${displayRoot})`;
+
+      const btnWelLoc = document.getElementById('btnWelcomeLocalConnect');
+      if (btnWelLoc) btnWelLoc.classList.toggle('hidden', !supportsLocalFolderApi());
 
       const complexBox = document.getElementById('wizComplexQuickBtns');
       complexBox.innerHTML = agencyConfig.complexes.map(c =>
@@ -964,7 +1031,7 @@
       closeModal('welcomeModal');
     }
 
-    function completeWelcomeSetup() {
+    async function completeWelcomeSetup(preferredMode) {
       const name = document.getElementById('welAgencyName').value.trim();
       const dongsRaw = document.getElementById('welDongs').value.trim();
       const complexesRaw = document.getElementById('welComplexes').value.trim();
@@ -982,6 +1049,7 @@
       }
 
       agencyConfig.agencyName = name;
+      agencyConfig.storageMode = preferredMode || (supportsLocalFolderApi() ? 'auto' : 'gdrive');
       if (dongsRaw) {
         agencyConfig.dongs = dongsRaw.split(',').map(s => s.trim()).filter(Boolean);
       }
@@ -997,7 +1065,23 @@
       applyConfigToUI();
       renderBreadcrumb();
       closeModal('welcomeModal');
-      handleGoogleAuthClick();
+
+      if (preferredMode === 'local' || (preferredMode !== 'gdrive' && getEffectiveStorageMode() === 'local')) {
+        await pickLocalRootFolder();
+      } else {
+        await connectGoogleDrive();
+      }
+    }
+
+    function toggleCfgStorageModeUI() {
+      const checked = document.querySelector('input[name="cfgStorageMode"]:checked');
+      const val = checked ? checked.value : 'auto';
+      const showLocal = (val === 'local' || (val === 'auto' && supportsLocalFolderApi()));
+      const showGdrive = (val === 'gdrive' || val === 'auto');
+      const localBox = document.getElementById('cfgLocalFolderBox');
+      const gdriveBox = document.getElementById('cfgGdriveFolderBox');
+      if (localBox) localBox.classList.toggle('hidden', !showLocal);
+      if (gdriveBox) gdriveBox.classList.toggle('hidden', !showGdrive);
     }
 
     function toggleCfgRootModeUI() {
@@ -1006,10 +1090,40 @@
       document.getElementById('cfgRootCustomBox').classList.toggle('hidden', mode !== 'customId');
     }
 
+    async function pickLocalRootFolderFromSettings() {
+      const ok = await pickLocalRootFolder();
+      if (ok) {
+        const statusEl = document.getElementById('cfgLocalFolderStatus');
+        if (statusEl && localRootHandle) {
+          statusEl.textContent = `${localRootHandle.name} (연결됨)`;
+        }
+      }
+    }
+
     function openSettingsModal() {
       document.getElementById('cfgAgencyName').value = agencyConfig.agencyName;
       document.getElementById('cfgRootFolderName').value = agencyConfig.rootFolderName;
       document.getElementById('cfgCustomFolderUrl').value = agencyConfig.customRootFolderId || '';
+
+      const modeVal = agencyConfig.storageMode || 'auto';
+      document.querySelectorAll('input[name="cfgStorageMode"]').forEach(r => {
+        r.checked = (r.value === modeVal);
+      });
+      const localStatusEl = document.getElementById('cfgLocalFolderStatus');
+      if (localStatusEl) {
+        const savedLocalName = localStorage.getItem(LOCAL_FOLDER_NAME_KEY);
+        localStatusEl.textContent = localRootHandle
+          ? `${localRootHandle.name} (연결됨)`
+          : (pendingLocalDirHandle
+            ? `${pendingLocalDirHandle.name} (재연결 대기)`
+            : (savedLocalName ? `${savedLocalName} (저장됨)` : '미지정'));
+      }
+      const hintStatusEl = document.getElementById('cfgGdriveHintStatus');
+      if (hintStatusEl) {
+        const hint = localStorage.getItem(GDRIVE_HINT_KEY);
+        hintStatusEl.textContent = hint ? `기억된 계정: ${hint}` : '';
+      }
+      toggleCfgStorageModeUI();
 
       const radios = document.querySelectorAll('input[name="cfgRootMode"]');
       if (agencyConfig.customRootFolderId) {
@@ -1027,10 +1141,14 @@
     }
 
     async function saveSettingsFromModal() {
+      const prevStorageMode = agencyConfig.storageMode || 'auto';
+      const prevEffectiveMode = getEffectiveStorageMode();
       const prevRootName = agencyConfig.rootFolderName;
       const prevCustomId = agencyConfig.customRootFolderId;
 
       const newAgency = document.getElementById('cfgAgencyName').value.trim() || DEFAULT_CONFIG.agencyName;
+      const modeRadio = document.querySelector('input[name="cfgStorageMode"]:checked');
+      const newStorageMode = modeRadio ? modeRadio.value : 'auto';
       const rootMode = document.querySelector('input[name="cfgRootMode"]:checked').value;
 
       let newRootName = document.getElementById('cfgRootFolderName').value.trim() || DEFAULT_CONFIG.rootFolderName;
@@ -1052,6 +1170,7 @@
 
       agencyConfig = {
         agencyName: newAgency,
+        storageMode: newStorageMode,
         rootFolderName: newRootName,
         customRootFolderId: newCustomId,
         dongs: newDongs.length > 0 ? newDongs : DEFAULT_CONFIG.dongs,
@@ -1064,9 +1183,12 @@
       applyConfigToUI();
       closeModal('settingsModal');
 
-      if ((prevRootName !== newRootName || prevCustomId !== newCustomId) && accessToken) {
+      const newEffectiveMode = getEffectiveStorageMode();
+      if (prevStorageMode !== newStorageMode && prevEffectiveMode !== newEffectiveMode) {
+        switchStorageModeQuick(newStorageMode);
+      } else if (newEffectiveMode === 'gdrive' && (prevRootName !== newRootName || prevCustomId !== newCustomId) && accessToken) {
         localStorage.removeItem(CACHE_KEY_TREE);
-        await bootstrapDriveRoot();
+        await bootstrapDriveRoot(false);
       } else {
         renderBreadcrumb();
       }
@@ -1109,6 +1231,7 @@
     let tokenClient = null;
     let accessToken = null;
     let tokenExpiresAt = 0;
+    let tokenWaiters = null;
 
     const appState = {
       rootFolderId: null,
@@ -1122,7 +1245,327 @@
       wizardCreateInCurrent: false
     };
 
+    // =========================================================================
+    // 저장소 모드: PC 로컬 폴더(File System Access API) / Google Drive 로그인(OAuth)
+    // =========================================================================
+    const LOCAL_ROOT_ID = '__LOCAL_ROOT__';
+    const GDRIVE_TOKEN_KEY = 'realty_gdrive_token_v1';
+    const GDRIVE_HINT_KEY = 'realty_gdrive_login_hint';
+    const LOCAL_FOLDER_NAME_KEY = 'realty_local_folder_name';
+    const DEALS_FILE_NAME = 'realty_deals.json';
+    const DEALS_CONFLICT_RE = /^realty_deals\s*\(\d+\)\.json$/i;
+    const INVALID_NAME_RE = /[\\/:*?"<>|]/;
+
+    let localRootHandle = null;        // 현재 연결된 로컬 루트 폴더 핸들
+    let pendingLocalDirHandle = null;  // 저장되어 있으나 권한 재확인이 필요한 핸들
+
+    function isMobileDevice() {
+      const ua = navigator.userAgent || '';
+      return /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+    }
+
+    function supportsLocalFolderApi() {
+      return typeof window.showDirectoryPicker === 'function' && window.isSecureContext !== false && !isMobileDevice();
+    }
+
+    function getEffectiveStorageMode() {
+      const m = (agencyConfig && agencyConfig.storageMode) || 'auto';
+      if (m === 'gdrive') return 'gdrive';
+      return supportsLocalFolderApi() ? 'local' : 'gdrive';
+    }
+
+    function isStorageConnected() {
+      if (getEffectiveStorageMode() === 'local') {
+        return !!localRootHandle && appState.rootFolderId === LOCAL_ROOT_ID;
+      }
+      return !!accessToken && !!appState.rootFolderId && appState.rootFolderId !== LOCAL_ROOT_ID;
+    }
+
+    function getDisplayRootName() {
+      if (getEffectiveStorageMode() === 'local') {
+        return (localRootHandle && localRootHandle.name)
+          || (pendingLocalDirHandle && pendingLocalDirHandle.name)
+          || localStorage.getItem(LOCAL_FOLDER_NAME_KEY)
+          || '로컬 폴더 미지정';
+      }
+      return agencyConfig.rootFolderName || '부동산업무';
+    }
+
+    function getStorageLabel() {
+      return getEffectiveStorageMode() === 'local' ? 'PC 로컬 폴더' : 'Google Drive';
+    }
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    // ---------- IndexedDB: 로컬 폴더 핸들 영구 저장 ----------
+    const LocalHandleStore = {
+      _open() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open('realty_manager_fs_v1', 1);
+          req.onupgradeneeded = () => { req.result.createObjectStore('handles'); };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      },
+      async _tx(mode, fn) {
+        const db = await this._open();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('handles', mode);
+          const req = fn(tx.objectStore('handles'));
+          tx.oncomplete = () => { db.close(); resolve(req ? req.result : undefined); };
+          tx.onerror = () => { db.close(); reject(tx.error); };
+          tx.onabort = () => { db.close(); reject(tx.error); };
+        });
+      },
+      async save(handle) {
+        await this._tx('readwrite', s => s.put(handle, 'root_dir'));
+        localStorage.setItem(LOCAL_FOLDER_NAME_KEY, handle.name);
+      },
+      async load() {
+        return (await this._tx('readonly', s => s.get('root_dir'))) || null;
+      },
+      async clear() {
+        await this._tx('readwrite', s => s.delete('root_dir'));
+        localStorage.removeItem(LOCAL_FOLDER_NAME_KEY);
+      }
+    };
+
+    // ---------- 로컬 경로 ID 인코딩 ----------
+    function encodeSeg(s) {
+      return encodeURIComponent(s).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+    }
+    function makeLocalId(segments) {
+      return segments.length === 0 ? LOCAL_ROOT_ID : 'loc:' + segments.map(encodeSeg).join('/');
+    }
+    function parseLocalId(id) {
+      if (!id || id === LOCAL_ROOT_ID) return [];
+      if (!String(id).startsWith('loc:')) throw new Error('잘못된 로컬 경로 ID: ' + id);
+      return id.slice(4).split('/').filter(Boolean).map(decodeURIComponent);
+    }
+    function rebuildLocalPath(names) {
+      return names.map((n, i) => ({ id: makeLocalId(names.slice(0, i + 1)), name: n }));
+    }
+
+    function isIgnoredLocalEntry(name) {
+      const lower = name.toLowerCase();
+      return name.startsWith('.') || name.startsWith('~$') || lower === 'desktop.ini' || lower === 'thumbs.db'
+        || name === DEALS_FILE_NAME || DEALS_CONFLICT_RE.test(name);
+    }
+    function isGoogleShortcutName(name) {
+      return /\.(gdoc|gsheet|gslides|gform|gdraw|gmap|gsite|gjam)$/i.test(name);
+    }
+    function guessMimeType(name) {
+      const ext = (name.split('.').pop() || '').toLowerCase();
+      const map = {
+        pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif',
+        webp: 'image/webp', bmp: 'image/bmp', svg: 'image/svg+xml', heic: 'image/heic', json: 'application/json',
+        txt: 'text/plain', csv: 'text/csv', html: 'text/html', htm: 'text/html',
+        hwp: 'application/x-hwp', hwpx: 'application/hwp+zip',
+        doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      };
+      return map[ext] || 'application/octet-stream';
+    }
+
+    async function getLocalDirHandleById(folderId, create = false) {
+      if (!localRootHandle) throw new Error('로컬 작업 폴더가 연결되어 있지 않습니다.');
+      let dir = localRootHandle;
+      for (const seg of parseLocalId(folderId)) {
+        dir = await dir.getDirectoryHandle(seg, { create });
+      }
+      return dir;
+    }
+
+    async function getLocalParentAndName(itemId) {
+      const segs = parseLocalId(itemId);
+      const name = segs.pop();
+      let parent = localRootHandle;
+      for (const seg of segs) parent = await parent.getDirectoryHandle(seg);
+      return { parent, name, parentSegs: segs };
+    }
+
+    async function localEntryExists(dir, name) {
+      try { await dir.getFileHandle(name); return 'file'; } catch (e) { }
+      try { await dir.getDirectoryHandle(name); return 'folder'; } catch (e) { }
+      return null;
+    }
+
+    async function copyFileHandleToDir(srcFileHandle, destDir, targetName) {
+      const file = await srcFileHandle.getFile();
+      const dfh = await destDir.getFileHandle(targetName, { create: true });
+      const w = await dfh.createWritable();
+      await w.write(file);
+      await w.close();
+    }
+
+    async function copyDirHandleRecursive(srcDir, destParent, targetName) {
+      const newDir = await destParent.getDirectoryHandle(targetName, { create: true });
+      for await (const [name, h] of srcDir.entries()) {
+        if (h.kind === 'file') await copyFileHandleToDir(h, newDir, name);
+        else await copyDirHandleRecursive(h, newDir, name);
+      }
+      return newDir;
+    }
+
+    async function dirContainsGoogleShortcut(dir) {
+      for await (const [name, h] of dir.entries()) {
+        if (h.kind === 'file' && isGoogleShortcutName(name)) return true;
+        if (h.kind === 'directory' && await dirContainsGoogleShortcut(h)) return true;
+      }
+      return false;
+    }
+
+    // 파일 이동/이름변경: 브라우저 기본 move() 우선, 미지원 시 복사 후 원본 삭제
+    async function localMoveOrCopyFile(fh, srcParent, destParent, oldName, newName, sameDir) {
+      if (typeof fh.move === 'function') {
+        try {
+          if (sameDir) await fh.move(newName);
+          else await fh.move(destParent, newName);
+          return;
+        } catch (e) { console.warn('[Local] native move 실패, 복사 방식으로 진행:', e); }
+      }
+      if (isGoogleShortcutName(oldName)) {
+        throw new Error('구글 문서 바로가기(.gdoc 등)는 이 브라우저에서 이동·이름변경할 수 없습니다.\n파일 탐색기나 구글 드라이브에서 직접 변경해 주세요.');
+      }
+      await copyFileHandleToDir(fh, destParent, newName);
+      await srcParent.removeEntry(oldName);
+    }
+
+    async function localMoveOrCopyDir(dh, srcParent, destParent, oldName, newName, sameDir) {
+      if (typeof dh.move === 'function') {
+        try {
+          if (sameDir) await dh.move(newName);
+          else await dh.move(destParent, newName);
+          return;
+        } catch (e) { console.warn('[Local] native folder move 실패, 복사 방식으로 진행:', e); }
+      }
+      if (await dirContainsGoogleShortcut(dh)) {
+        throw new Error('폴더 안에 구글 문서/시트 바로가기(.gdoc 등)가 있어 브라우저에서 안전하게 옮길 수 없습니다.\n파일 탐색기나 구글 드라이브에서 직접 이동·이름변경해 주세요.');
+      }
+      await copyDirHandleRecursive(dh, destParent, newName);
+      await srcParent.removeEntry(oldName, { recursive: true });
+    }
+
+    // ---------- 로컬 폴더 연결 수명주기 ----------
+    function resetStorageState() {
+      appState.rootFolderId = null;
+      appState.currentPath = [];
+      appState.cachedItems = [];
+      appState.cachedTree = [];
+      localRootHandle = null;
+      pendingLocalDirHandle = null;
+      renderCachedItems();
+    }
+
+    async function mountLocalRoot(handle) {
+      localRootHandle = handle;
+      pendingLocalDirHandle = null;
+      appState.rootFolderId = LOCAL_ROOT_ID;
+      appState.currentPath = [];
+      appState.cachedTree = [];
+      appState.cachedItems = [];
+      localStorage.setItem(LOCAL_FOLDER_NAME_KEY, handle.name);
+      clearLocalViewCache();
+      applyConfigToUI();
+      renderBreadcrumb();
+      updateAuthUI(true);
+      await refreshCurrentView(true, true);
+      syncDealsWithStorage(true).catch(e => console.warn('[Local] 거래 자동 동기화 실패:', e));
+    }
+
+    async function initLocalStorageMode() {
+      let handle = null;
+      try { handle = await LocalHandleStore.load(); } catch (e) { console.warn('[Local] 핸들 불러오기 실패:', e); }
+      if (!handle) { updateAuthUI(false); return; }
+
+      let perm = 'prompt';
+      try { perm = await handle.queryPermission({ mode: 'readwrite' }); } catch (e) { }
+      if (perm === 'granted') {
+        try {
+          await mountLocalRoot(handle);
+          return;
+        } catch (e) {
+          console.warn('[Local] 저장된 폴더 자동 연결 실패:', e);
+          localRootHandle = null;
+          appState.rootFolderId = null;
+        }
+      }
+      pendingLocalDirHandle = handle;
+      applyConfigToUI();
+      updateAuthUI(false);
+    }
+
+    async function reconnectSavedLocalFolder() {
+      const h = pendingLocalDirHandle;
+      if (!h) return pickLocalRootFolder();
+      try {
+        const perm = await h.requestPermission({ mode: 'readwrite' });
+        if (perm === 'granted') {
+          await mountLocalRoot(h);
+        } else {
+          alert('폴더 접근 권한이 허용되지 않았습니다.\n다시 연결하려면 [바로 연결] 버튼을 눌러 [허용]을 선택해 주세요.');
+        }
+      } catch (e) {
+        alert('로컬 폴더 재연결 오류: ' + e.message + '\n\n폴더가 이동되었거나 삭제되었다면 [다른 폴더 선택]으로 다시 지정해 주세요.');
+      }
+    }
+
+    async function pickLocalRootFolder() {
+      if (!supportsLocalFolderApi()) {
+        alert('이 브라우저는 PC 로컬 폴더 지정을 지원하지 않습니다.\nPC의 크롬 또는 엣지를 이용하시거나, Google 로그인 모드를 사용해 주세요.');
+        return false;
+      }
+      try {
+        const handle = await window.showDirectoryPicker({ id: 'realty_manager_root', mode: 'readwrite' });
+        if (getEffectiveStorageMode() !== 'local') {
+          agencyConfig.storageMode = 'local';
+          localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(agencyConfig));
+        }
+        await LocalHandleStore.save(handle);
+        await mountLocalRoot(handle);
+        return true;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return false;
+        alert('폴더 선택 오류: ' + (e && e.message ? e.message : e));
+        return false;
+      }
+    }
+
+    // ---------- Google Drive OAuth (토큰 1시간 캐시 + 계정 기억) ----------
+    function saveCachedGDriveToken(token, expiresAt) {
+      try { localStorage.setItem(GDRIVE_TOKEN_KEY, JSON.stringify({ token, expiresAt })); } catch (e) { }
+    }
+    function loadCachedGDriveToken() {
+      try {
+        const raw = localStorage.getItem(GDRIVE_TOKEN_KEY);
+        if (!raw) return null;
+        const obj = JSON.parse(raw);
+        if (obj && obj.token && Number(obj.expiresAt) - Date.now() > 120000) return obj;
+      } catch (e) { }
+      return null;
+    }
+    function clearCachedGDriveToken() {
+      localStorage.removeItem(GDRIVE_TOKEN_KEY);
+    }
+
+    async function fetchAndSaveGoogleUserHint() {
+      try {
+        const res = await driveFetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress,displayName)');
+        const data = await res.json();
+        if (data.user && data.user.emailAddress) {
+          localStorage.setItem(GDRIVE_HINT_KEY, data.user.emailAddress);
+          if (!isStorageConnected()) return;
+          updateAuthUI(true);
+        }
+      } catch (e) { console.warn('[GDrive] 계정 정보 확인 실패:', e); }
+    }
+
     function initGisClient() {
+      if (tokenClient) return;
       if (!window.google || !google.accounts || !google.accounts.oauth2) {
         setTimeout(initGisClient, 300);
         return;
@@ -1130,30 +1573,94 @@
       tokenClient = google.accounts.oauth2.initTokenClient({
         client_id: GOOGLE_CLIENT_ID,
         scope: DRIVE_SCOPE,
-        callback: async (tokenResponse) => {
-          if (tokenResponse.error) {
-            alert("Google 로그인 오류: " + tokenResponse.error);
+        callback: (resp) => {
+          const waiter = tokenWaiters;
+          tokenWaiters = null;
+          if (resp.error) {
+            if (waiter) waiter.reject(new Error(resp.error_description || resp.error));
             return;
           }
-          accessToken = tokenResponse.access_token;
-          tokenExpiresAt = Date.now() + (Number(tokenResponse.expires_in || 3500) * 1000);
+          accessToken = resp.access_token;
+          tokenExpiresAt = Date.now() + (Number(resp.expires_in || 3500) * 1000);
+          saveCachedGDriveToken(accessToken, tokenExpiresAt);
           localStorage.setItem('doosan_oauth_connected', '1');
-          updateAuthUI(true);
-          await bootstrapDriveRoot();
+          if (waiter) waiter.resolve(accessToken);
+        },
+        error_callback: (err) => {
+          const waiter = tokenWaiters;
+          tokenWaiters = null;
+          const type = err && err.type;
+          const msg = type === 'popup_closed' ? '구글 로그인 창이 닫혔습니다.'
+            : type === 'popup_failed_to_open' ? '로그인 팝업이 차단되었습니다. 브라우저 주소창의 팝업 차단을 해제한 뒤 다시 시도해 주세요.'
+              : ((err && (err.message || err.type)) || '알 수 없는 로그인 오류');
+          if (waiter) waiter.reject(new Error(msg));
         }
       });
+    }
 
-      if (localStorage.getItem('doosan_oauth_connected') === '1') {
-        try { tokenClient.requestAccessToken({ prompt: '' }); } catch (e) { }
+    function requestGDriveToken() {
+      return new Promise((resolve, reject) => {
+        if (!tokenClient) {
+          reject(new Error('Google 인증 모듈이 아직 로딩 중입니다. 1~2초 후 다시 눌러주세요.'));
+          return;
+        }
+        if (tokenWaiters) tokenWaiters.reject(new Error('새 로그인 요청으로 대체되었습니다.'));
+        tokenWaiters = { resolve, reject };
+        const hint = localStorage.getItem(GDRIVE_HINT_KEY) || '';
+        const everConnected = localStorage.getItem('doosan_oauth_connected') === '1';
+        const opts = { prompt: (hint || everConnected) ? '' : 'consent' };
+        if (hint) { opts.hint = hint; opts.login_hint = hint; }
+        tokenClient.requestAccessToken(opts);
+      });
+    }
+
+    async function connectGoogleDrive() {
+      try {
+        await requestGDriveToken();
+        updateAuthUI(true);
+        await bootstrapDriveRoot(false);
+        fetchAndSaveGoogleUserHint();
+      } catch (err) {
+        alert('Google 로그인 연결 오류: ' + err.message);
+        updateAuthUI(isStorageConnected());
       }
     }
 
-    function handleGoogleAuthClick() {
-      if (!tokenClient) {
-        alert("Google 인증 모듈이 로딩 중입니다. 1초 후 다시 눌러주세요.");
+    function handleGoogleAuthClick() { return connectGoogleDrive(); }
+
+    function restoreCachedGDriveSession() {
+      const cached = loadCachedGDriveToken();
+      if (!cached) return false;
+      accessToken = cached.token;
+      tokenExpiresAt = Number(cached.expiresAt);
+      updateAuthUI(true);
+      bootstrapDriveRoot(true);
+      return true;
+    }
+
+    function handlePrimaryStorageConnect() {
+      if (getEffectiveStorageMode() === 'local') {
+        if (localRootHandle) { openSettingsModal(); return; }
+        if (pendingLocalDirHandle) { reconnectSavedLocalFolder(); return; }
+        pickLocalRootFolder();
         return;
       }
-      tokenClient.requestAccessToken({ prompt: accessToken ? '' : 'consent' });
+      if (isStorageConnected()) { openSettingsModal(); return; }
+      connectGoogleDrive();
+    }
+
+    function switchStorageModeQuick(newMode) {
+      agencyConfig.storageMode = newMode;
+      localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(agencyConfig));
+      resetStorageState();
+      applyConfigToUI();
+      renderBreadcrumb();
+      renderSidebarTree();
+      if (getEffectiveStorageMode() === 'local') {
+        initLocalStorageMode();
+      } else if (!restoreCachedGDriveSession()) {
+        updateAuthUI(false);
+      }
     }
 
     function updateAuthUI(isConnected) {
@@ -1161,42 +1668,82 @@
       const btnText = document.getElementById('btnGoogleAuthText');
       const btn = document.getElementById('btnGoogleAuth');
       const banner = document.getElementById('authPromptBanner');
+      const msgBox = document.getElementById('authBannerMessage');
+      const actBox = document.getElementById('authBannerActions');
+      const mode = getEffectiveStorageMode();
+      const rootName = getDisplayRootName();
 
       if (isConnected) {
         badge.className = "text-[11px] font-semibold bg-emerald-950/90 text-emerald-300 border border-emerald-700/70 px-2.5 py-0.5 rounded-full";
-        badge.textContent = `● Google Drive 직접 연결됨 (${agencyConfig.rootFolderName})`;
-        btnText.textContent = "Google Drive 연결됨";
+        badge.textContent = mode === 'local'
+          ? `● PC 로컬 폴더 연결됨 (${rootName})`
+          : `● Google Drive 연결됨 (${rootName})`;
+        btnText.textContent = mode === 'local' ? '💻 로컬 폴더 연결됨' : '☁️ Google Drive 연결됨';
         btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-700/60 flex items-center gap-1.5 transition";
         banner.classList.add('hidden');
-      } else {
-        badge.className = "text-[11px] font-semibold bg-amber-950/90 text-amber-300 border border-amber-700/70 px-2.5 py-0.5 rounded-full";
-        badge.textContent = "Google Drive OAuth 연결 대기 중";
-        btnText.textContent = "Google Drive 로그인 연결";
-        banner.classList.remove('hidden');
+        return;
       }
+
+      badge.className = "text-[11px] font-semibold bg-amber-950/90 text-amber-300 border border-amber-700/70 px-2.5 py-0.5 rounded-full";
+      btn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 transition shadow-sm";
+      banner.classList.remove('hidden');
+
+      const cls = {
+        primary: 'px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold shadow-xs',
+        green: 'px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold shadow-xs',
+        ghost: 'px-2.5 py-1 bg-white border border-blue-300 hover:bg-blue-100 text-blue-800 rounded-lg font-semibold'
+      };
+      const settingsBtn = `<button onclick="openSettingsModal()" class="${cls.ghost}">⚙️ 사무소·폴더 설정</button>`;
+
+      if (mode === 'local') {
+        if (pendingLocalDirHandle) {
+          const nm = escapeHtml(pendingLocalDirHandle.name);
+          badge.textContent = `PC 로컬 폴더 재연결 대기 (${pendingLocalDirHandle.name})`;
+          btnText.textContent = `⚡ '${pendingLocalDirHandle.name}' 바로 연결`;
+          msgBox.innerHTML = `<span>💻 <strong>PC 로컬 폴더 모드:</strong> 지정해 둔 <code>${nm}</code> 폴더에 연결하려면 한 번만 눌러 접근을 허용해 주세요. <span class="text-blue-700">(권한 창에서 <strong>'방문할 때마다 허용'</strong>을 고르면 다음부터 자동 연결됩니다)</span></span>`;
+          actBox.innerHTML = `
+            <button onclick="reconnectSavedLocalFolder()" class="${cls.primary}">⚡ '${nm}' 바로 연결</button>
+            <button onclick="pickLocalRootFolder()" class="${cls.ghost}">📁 다른 폴더 선택</button>
+            <button onclick="switchStorageModeQuick('gdrive')" class="${cls.ghost}">☁️ 구글 로그인 모드로 전환</button>`;
+        } else {
+          badge.textContent = 'PC 로컬 작업 폴더 미지정';
+          btnText.textContent = '📁 로컬 작업 폴더 선택';
+          msgBox.innerHTML = `<span>💻 <strong>PC 로컬 폴더 모드:</strong> 구글 드라이브 데스크톱 앱 폴더(예: <code>G:\\내 드라이브\\부동산업무</code>) 등 작업 폴더를 한 번만 지정해 주세요.</span>`;
+          actBox.innerHTML = `
+            <button onclick="pickLocalRootFolder()" class="${cls.primary}">📁 로컬 작업 폴더 선택하기</button>
+            <button onclick="switchStorageModeQuick('gdrive')" class="${cls.ghost}">☁️ 구글 로그인 모드로 전환</button>
+            ${settingsBtn}`;
+        }
+        return;
+      }
+
+      const hint = localStorage.getItem(GDRIVE_HINT_KEY);
+      badge.textContent = 'Google Drive 연결 대기 중';
+      btnText.textContent = 'Google Drive 로그인 연결';
+      msgBox.innerHTML = `<span>☁️ <strong>Google Drive 로그인 모드:</strong> 구글 계정으로 로그인하면 작업 폴더(<code id="bannerRootFolderName">${escapeHtml(rootName)}</code>)에 바로 연결됩니다.${hint ? ` <span class="text-blue-700">(계정: ${escapeHtml(hint)})</span>` : ''}</span>`;
+      actBox.innerHTML = `
+        ${supportsLocalFolderApi() ? `<button onclick="switchStorageModeQuick('auto')" class="${cls.ghost}">💻 PC 로컬폴더 모드로 전환</button>` : ''}
+        ${settingsBtn}
+        <button onclick="connectGoogleDrive()" class="${cls.green}">☁️ 지금 구글 계정으로 연결</button>`;
     }
 
     async function ensureValidToken() {
       if (accessToken && Date.now() < tokenExpiresAt - 60000) return accessToken;
-      return new Promise((resolve, reject) => {
-        if (!tokenClient) return reject(new Error("먼저 상단 [Google Drive 로그인 연결] 버튼을 눌러주세요."));
-        const prevCallback = tokenClient.callback;
-        tokenClient.callback = (resp) => {
-          tokenClient.callback = prevCallback;
-          if (resp.error) return reject(new Error(resp.error));
-          accessToken = resp.access_token;
-          tokenExpiresAt = Date.now() + (Number(resp.expires_in || 3500) * 1000);
-          updateAuthUI(true);
-          resolve(accessToken);
-        };
-        tokenClient.requestAccessToken({ prompt: '' });
-      });
+      const token = await requestGDriveToken();
+      updateAuthUI(true);
+      return token;
     }
 
-    async function driveFetch(url, options = {}) {
+    async function driveFetch(url, options = {}, _retried = false) {
       const token = await ensureValidToken();
       const headers = Object.assign({}, options.headers || {}, { 'Authorization': `Bearer ${token}` });
       const res = await fetch(url, { ...options, headers });
+      if (res.status === 401 && !_retried) {
+        accessToken = null;
+        tokenExpiresAt = 0;
+        clearCachedGDriveToken();
+        return driveFetch(url, options, true);
+      }
       if (!res.ok) {
         const errText = await res.text();
         throw new Error(`Drive API 오류 (${res.status}): ${errText}`);
@@ -1205,7 +1752,7 @@
       return res;
     }
 
-    async function bootstrapDriveRoot() {
+    async function bootstrapDriveRoot(silent = false) {
       setBackgroundSyncing(true, !localStorage.getItem(CACHE_KEY_TREE), "Google Drive 작업 폴더를 연결하는 중...");
       try {
         if (agencyConfig.customRootFolderId) {
@@ -1217,8 +1764,6 @@
           appState.rootFolderId = folderMeta.id;
           agencyConfig.rootFolderName = folderMeta.name;
           localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(agencyConfig));
-          applyConfigToUI();
-          updateAuthUI(true);
         } else {
           const rootName = agencyConfig.rootFolderName || "부동산업무";
           const escaped = rootName.replace(/'/g, "\\'");
@@ -1239,12 +1784,24 @@
           }
         }
 
+        applyConfigToUI();
+        updateAuthUI(true);
         appState.currentPath = [];
         await refreshCurrentView(true, false);
-        syncDealsWithGoogleDrive(true).catch(e => console.warn('Auto deal sync failed:', e));
+        syncDealsWithStorage(true).catch(e => console.warn('Auto deal sync failed:', e));
+        if (!localStorage.getItem(GDRIVE_HINT_KEY)) fetchAndSaveGoogleUserHint();
       } catch (err) {
-        alert("Google Drive 작업 폴더 연결 오류: " + err.message);
         setBackgroundSyncing(false, false);
+        if (silent) {
+          console.warn('[GDrive] 저장된 로그인 복원 실패:', err);
+          accessToken = null;
+          tokenExpiresAt = 0;
+          clearCachedGDriveToken();
+          appState.rootFolderId = null;
+          updateAuthUI(false);
+        } else {
+          alert("Google Drive 작업 폴더 연결 오류: " + err.message);
+        }
       }
     }
 
@@ -1253,8 +1810,56 @@
       return appState.currentPath[appState.currentPath.length - 1].id;
     }
 
+    function getListCacheStore() {
+      return getEffectiveStorageMode() === 'local' ? sessionStorage : localStorage;
+    }
+    function getTreeCacheKey() {
+      return getEffectiveStorageMode() === 'local' ? CACHE_KEY_TREE + '_local' : CACHE_KEY_TREE;
+    }
+    function getListCacheKey(folderId) {
+      return (getEffectiveStorageMode() === 'local' ? CACHE_KEY_LIST_PREFIX + 'local_' : CACHE_KEY_LIST_PREFIX) + folderId;
+    }
+    function safeCacheSet(store, key, value) {
+      try { store.setItem(key, value); } catch (e) { console.warn('[Cache] 캐시 저장 생략:', e && e.message); }
+    }
+    function clearLocalViewCache() {
+      try {
+        const keys = [];
+        for (let i = 0; i < sessionStorage.length; i++) {
+          const k = sessionStorage.key(i);
+          if (k && (k.startsWith(CACHE_KEY_LIST_PREFIX) || k.startsWith(CACHE_KEY_TREE))) keys.push(k);
+        }
+        keys.forEach(k => sessionStorage.removeItem(k));
+      } catch (e) { }
+    }
+
     async function fetchEntireFolderTree() {
       if (!appState.rootFolderId) return;
+
+      if (getEffectiveStorageMode() === 'local') {
+        if (!localRootHandle) return;
+        const treeNodes = [];
+        const walkLocal = async (dirHandle, pathObjArr, parentId, depth) => {
+          if (depth > 3) return;
+          const dirs = [];
+          for await (const [name, h] of dirHandle.entries()) {
+            if (h.kind === 'directory' && !isIgnoredLocalEntry(name)) dirs.push([name, h]);
+          }
+          dirs.sort((a, b) => a[0].localeCompare(b[0], 'ko'));
+          for (const [name, h] of dirs) {
+            const names = [...pathObjArr.map(p => p.name), name];
+            const id = makeLocalId(names);
+            const nextPath = [...pathObjArr, { id, name }];
+            treeNodes.push({ id, name, parentId, path: nextPath });
+            await walkLocal(h, nextPath, id, depth + 1);
+          }
+        };
+        await walkLocal(localRootHandle, [], LOCAL_ROOT_ID, 0);
+        appState.cachedTree = treeNodes;
+        safeCacheSet(sessionStorage, getTreeCacheKey(), JSON.stringify(treeNodes));
+        return;
+      }
+
       const q = encodeURIComponent(`mimeType='application/vnd.google-apps.folder' and trashed=false`);
       const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&pageSize=1000&fields=files(id,name,parents)&includeItemsFromAllDrives=true&supportsAllDrives=true`);
       const data = await res.json();
@@ -1279,10 +1884,33 @@
       }
       walk(appState.rootFolderId, [], 0);
       appState.cachedTree = treeNodes;
-      localStorage.setItem(CACHE_KEY_TREE, JSON.stringify(treeNodes));
+      safeCacheSet(localStorage, CACHE_KEY_TREE, JSON.stringify(treeNodes));
     }
 
     async function fetchFolderChildren(folderId) {
+      if (getEffectiveStorageMode() === 'local') {
+        const segs = parseLocalId(folderId);
+        const dir = await getLocalDirHandleById(folderId);
+        const items = [];
+        for await (const [name, h] of dir.entries()) {
+          if (isIgnoredLocalEntry(name)) continue;
+          const id = makeLocalId([...segs, name]);
+          if (h.kind === 'directory') {
+            items.push({ id, type: 'folder', name, mimeType: 'folder', size: 0, updatedAt: null, webViewLink: '' });
+          } else {
+            let size = 0;
+            let updatedAt = null;
+            try {
+              const f = await h.getFile();
+              size = f.size;
+              updatedAt = new Date(f.lastModified).toISOString();
+            } catch (e) { }
+            items.push({ id, type: 'file', name, mimeType: guessMimeType(name), size, updatedAt, webViewLink: '' });
+          }
+        }
+        return items;
+      }
+
       const q = encodeURIComponent(`'${folderId}' in parents and trashed=false`);
       const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&pageSize=500&fields=files(id,name,mimeType,size,modifiedTime,webViewLink)&includeItemsFromAllDrives=true&supportsAllDrives=true`);
       const data = await res.json();
@@ -1305,8 +1933,11 @@
         appState.expandedNodes.add(appState.currentPath.slice(0, i).map(p => p.id).join('/'));
       }
 
+      const store = getListCacheStore();
+      const treeKey = getTreeCacheKey();
+
       if (!appState.rootFolderId) {
-        const cachedTreeRaw = localStorage.getItem(CACHE_KEY_TREE);
+        const cachedTreeRaw = store.getItem(treeKey);
         if (cachedTreeRaw) {
           try { appState.cachedTree = JSON.parse(cachedTreeRaw); renderSidebarTree(); } catch (e) { }
         }
@@ -1314,9 +1945,9 @@
       }
 
       const targetId = getCurrentFolderId();
-      const cacheKey = CACHE_KEY_LIST_PREFIX + targetId;
-      const cachedListRaw = localStorage.getItem(cacheKey);
-      const cachedTreeRaw = localStorage.getItem(CACHE_KEY_TREE);
+      const cacheKey = getListCacheKey(targetId);
+      const cachedListRaw = store.getItem(cacheKey);
+      const cachedTreeRaw = store.getItem(treeKey);
 
       let hasInstant = false;
       if (cachedTreeRaw) {
@@ -1337,18 +1968,28 @@
         renderCachedItems();
       }
 
-      setBackgroundSyncing(true, !hasInstant, "Google Drive API에서 목록을 불러오는 중...");
+      const isLocal = getEffectiveStorageMode() === 'local';
+      setBackgroundSyncing(true, !hasInstant, isLocal ? "PC 로컬 폴더에서 목록을 불러오는 중..." : "Google Drive API에서 목록을 불러오는 중...");
       try {
         const listPromise = fetchFolderChildren(targetId);
         const treePromise = (reloadTree || !cachedTreeRaw) ? fetchEntireFolderTree() : Promise.resolve();
         const [items] = await Promise.all([listPromise, treePromise]);
 
         appState.cachedItems = items;
-        localStorage.setItem(cacheKey, JSON.stringify(items));
+        safeCacheSet(store, cacheKey, JSON.stringify(items));
         renderSidebarTree();
         renderCachedItems();
       } catch (err) {
         console.error(err);
+        if (isLocal && err && err.name === 'NotAllowedError' && localRootHandle) {
+          pendingLocalDirHandle = localRootHandle;
+          localRootHandle = null;
+          appState.rootFolderId = null;
+          updateAuthUI(false);
+        } else if (isLocal && err && err.name === 'NotFoundError' && appState.currentPath.length > 0) {
+          appState.currentPath = [];
+          setTimeout(() => refreshCurrentView(true, true), 0);
+        }
       } finally {
         setBackgroundSyncing(false, false);
       }
@@ -1489,10 +2130,10 @@
     function renderBreadcrumb() {
       const bc = document.getElementById('breadcrumbContainer');
       const pathArr = appState.currentPath;
-      let html = `<button onclick="navigateTo([])" class="hover:text-blue-600 flex items-center gap-1.5"><span>🏠 ${agencyConfig.rootFolderName}</span></button>`;
+      let html = `<button onclick="navigateTo([])" class="hover:text-blue-600 flex items-center gap-1.5"><span>🏠 ${escapeHtml(getDisplayRootName())}</span></button>`;
       pathArr.forEach((seg, idx) => {
         const sub = pathArr.slice(0, idx + 1);
-        html += `<span class="text-slate-300 font-normal">/</span><button onclick='navigateTo(${JSON.stringify(sub)})' class="hover:text-blue-600 truncate max-w-[180px] sm:max-w-xs ${idx === pathArr.length - 1 ? 'text-blue-700' : 'text-slate-600 font-medium'}">${seg.name}</button>`;
+        html += `<span class="text-slate-300 font-normal">/</span><button onclick='navigateTo(${JSON.stringify(sub)})' class="hover:text-blue-600 truncate max-w-[180px] sm:max-w-xs ${idx === pathArr.length - 1 ? 'text-blue-700' : 'text-slate-600 font-medium'}">${escapeHtml(seg.name)}</button>`;
       });
       bc.innerHTML = html;
     }
@@ -1566,13 +2207,26 @@
           newName = `${getTodayYYYYMMDD()}완료_${newName}`;
         }
 
-        await driveFetch(`https://www.googleapis.com/drive/v3/files/${targetFolderObj.id}?addParents=${destRoot.id}&removeParents=${oldParentId}&supportsAllDrives=true`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: newName })
-        });
+        if (getEffectiveStorageMode() === 'local') {
+          const oldParentDir = await getLocalDirHandleById(oldParentId);
+          const destRootDir = await getLocalDirHandleById(destRoot.id);
+          if (await localEntryExists(destRootDir, newName)) {
+            throw new Error(`대상 폴더([${targetRootName}])에 이미 '${newName}' 폴더가 존재합니다.`);
+          }
+          const dh = await oldParentDir.getDirectoryHandle(targetFolderObj.name);
+          await localMoveOrCopyDir(dh, oldParentDir, destRootDir, targetFolderObj.name, newName, false);
+          clearLocalViewCache();
+          const newPropId = makeLocalId([targetRootName, newName]);
+          appState.currentPath = [{ id: destRoot.id, name: destRoot.name }, { id: newPropId, name: newName }];
+        } else {
+          await driveFetch(`https://www.googleapis.com/drive/v3/files/${targetFolderObj.id}?addParents=${destRoot.id}&removeParents=${oldParentId}&supportsAllDrives=true`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: newName })
+          });
+          appState.currentPath = [{ id: destRoot.id, name: destRoot.name }, { id: targetFolderObj.id, name: newName }];
+        }
 
-        appState.currentPath = [{ id: destRoot.id, name: destRoot.name }, { id: targetFolderObj.id, name: newName }];
         await refreshCurrentView(true, true);
       } catch (err) {
         alert("폴더 이동 오류: " + err.message);
@@ -1667,6 +2321,12 @@
     }
 
     async function findOrCreateFolderByName(parentId, folderName) {
+      if (getEffectiveStorageMode() === 'local') {
+        const dir = await getLocalDirHandleById(parentId);
+        const sub = await dir.getDirectoryHandle(folderName, { create: true });
+        return { id: makeLocalId([...parseLocalId(parentId), folderName]), name: sub.name };
+      }
+
       const escapedName = folderName.replace(/'/g, "\\'");
       const q = encodeURIComponent(`name='${escapedName}' and mimeType='application/vnd.google-apps.folder' and '${parentId}' in parents and trashed=false`);
       const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&includeItemsFromAllDrives=true&supportsAllDrives=true`);
@@ -1683,8 +2343,8 @@
 
     // 표준폴더 일괄 생성 (00_공통서식_마스터 하위에 00_토지거래허가 포함)
     async function initializeStandardStructure() {
-      if (!appState.rootFolderId) {
-        alert("먼저 상단 [Google Drive 로그인 연결] 버튼을 눌러 구글 계정을 연결해 주세요.");
+      if (!isStorageConnected()) {
+        alert("먼저 상단에서 작업 폴더(PC 로컬 폴더 또는 Google Drive)를 연결해 주세요.");
         return;
       }
 
@@ -1706,7 +2366,7 @@
         { root: '06_홍보_마케팅', subs: ['01_블로그_SNS_포스팅', '02_DID_영상_단지홍보물'] }
       ];
 
-      setBackgroundSyncing(true, true, "Google Drive API로 표준 폴더 구조(00~06)를 고속 생성하는 중...");
+      setBackgroundSyncing(true, true, `${getStorageLabel()}에 표준 폴더 구조(00~06)를 생성하는 중...`);
       try {
         for (const item of structure) {
           const parentFolder = await findOrCreateFolderByName(appState.rootFolderId, item.root);
@@ -1714,7 +2374,7 @@
             await findOrCreateFolderByName(parentFolder.id, subName);
           }
         }
-        alert(`구글 드라이브(${agencyConfig.rootFolderName})에 표준 폴더 구조(00~06)가 생성되었습니다!`);
+        alert(`${getStorageLabel()}(${getDisplayRootName()})에 표준 폴더 구조(00~06)가 생성되었습니다!`);
         await refreshCurrentView(true, true);
       } catch (err) {
         alert("폴더 생성 오류: " + err.message);
@@ -1723,8 +2383,8 @@
     }
 
     function openFolderWizard(inCurrent = false) {
-      if (!appState.rootFolderId) {
-        alert("먼저 상단 [Google Drive 로그인 연결] 버튼을 눌러 구글 계정을 연결해 주세요.");
+      if (!isStorageConnected()) {
+        alert("먼저 상단에서 작업 폴더(PC 로컬 폴더 또는 Google Drive)를 연결해 주세요.");
         return;
       }
       appState.wizardCreateInCurrent = inCurrent;
@@ -1828,9 +2488,10 @@
 
     function buildWizardPreview() {
       const { targetRootName, folderName, subs } = getWizardComputedTarget();
+      const rootDisp = getDisplayRootName();
       const locStr = targetRootName
-        ? `/${agencyConfig.rootFolderName}/${targetRootName}`
-        : `/${agencyConfig.rootFolderName}/${appState.currentPath.map(p => p.name).join('/')}`;
+        ? `/${rootDisp}/${targetRootName}`
+        : `/${rootDisp}/${appState.currentPath.map(p => p.name).join('/')}`;
       document.getElementById('wizPreviewParentPath').textContent = `위치: ${locStr}`;
       document.getElementById('wizPreviewFolderName').textContent = `📁 ${folderName}`;
 
@@ -1894,8 +2555,8 @@
     }
 
     function openUploadModal(preloadedFile = null) {
-      if (!appState.rootFolderId) {
-        alert("먼저 상단 [Google Drive 로그인 연결] 버튼을 눌러 구글 계정을 연결해 주세요.");
+      if (!isStorageConnected()) {
+        alert("먼저 상단에서 작업 폴더(PC 로컬 폴더 또는 Google Drive)를 연결해 주세요.");
         return;
       }
       appState.selectedFileObj = preloadedFile;
@@ -1994,7 +2655,37 @@
       const f = appState.selectedFileObj;
       if (!f) { alert("등록할 파일을 먼저 선택해 주세요."); return; }
       const finalName = updateFinalFileNamePreview();
+      if (INVALID_NAME_RE.test(finalName)) {
+        alert('파일 이름에는 \\ / : * ? " < > | 문자를 사용할 수 없습니다.');
+        return;
+      }
       const parentId = getCurrentFolderId();
+
+      if (getEffectiveStorageMode() === 'local') {
+        try {
+          const dir = await getLocalDirHandleById(parentId);
+          const existing = await localEntryExists(dir, finalName);
+          if (existing === 'folder') {
+            alert(`같은 이름의 폴더('${finalName}')가 이미 존재합니다.`);
+            return;
+          }
+          if (existing === 'file' && !confirm(`이미 '${finalName}' 파일이 존재합니다. 덮어쓰시겠습니까?`)) {
+            return;
+          }
+          closeModal('uploadModal');
+          setBackgroundSyncing(true, true, `'${finalName}' 파일을 로컬 폴더에 저장하는 중...`);
+          const uploadPayloadFile = await compressImageIfNeeded(f);
+          const fh = await dir.getFileHandle(finalName, { create: true });
+          const writable = await fh.createWritable();
+          await writable.write(uploadPayloadFile);
+          await writable.close();
+          await refreshCurrentView(false, true);
+        } catch (err) {
+          alert("파일 저장 오류: " + err.message);
+          setBackgroundSyncing(false, false);
+        }
+        return;
+      }
 
       closeModal('uploadModal');
       setBackgroundSyncing(true, true, `'${finalName}' 파일을 Google Drive에 업로드하는 중...`);
@@ -2028,7 +2719,12 @@
       if (e.dataTransfer.files && e.dataTransfer.files.length > 0) openUploadModal(e.dataTransfer.files[0]);
     });
 
+    let currentPreviewBlobUrl = null;
     async function previewFile(fileId, fileName, mimeType, webViewLink) {
+      if (currentPreviewBlobUrl) {
+        try { URL.revokeObjectURL(currentPreviewBlobUrl); } catch (e) { }
+        currentPreviewBlobUrl = null;
+      }
       document.getElementById('previewFileName').textContent = fileName;
       const area = document.getElementById('previewContentArea');
       const dlBtn = document.getElementById('previewDownloadBtn');
@@ -2041,26 +2737,53 @@
         driveBtn.classList.add('hidden');
       }
 
-      area.innerHTML = `<div class="text-center"><div class="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full spinner mx-auto mb-2"></div><p class="text-xs text-slate-600">Google Drive에서 파일을 직접 불러오는 중...</p></div>`;
+      const isLocal = getEffectiveStorageMode() === 'local';
+      area.innerHTML = `<div class="text-center"><div class="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full spinner mx-auto mb-2"></div><p class="text-xs text-slate-600">${isLocal ? '로컬 폴더에서 파일을 불러오는 중...' : 'Google Drive에서 파일을 직접 불러오는 중...'}</p></div>`;
       openModal('previewModal');
 
       try {
-        const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&supportsAllDrives=true`);
-        const blob = await res.blob();
+        let blob;
+        if (isLocal) {
+          const { parent, name } = await getLocalParentAndName(fileId);
+          const fh = await parent.getFileHandle(name);
+          const fileObj = await fh.getFile();
+
+          if (isGoogleShortcutName(name)) {
+            let docUrl = '';
+            try {
+              const txt = await fileObj.text();
+              const parsed = JSON.parse(txt);
+              if (parsed && parsed.url) docUrl = parsed.url;
+            } catch (e) { }
+            if (docUrl) {
+              driveBtn.href = docUrl;
+              driveBtn.classList.remove('hidden');
+            }
+            dlBtn.href = '#';
+            area.innerHTML = `<div class="text-center p-8 bg-white rounded-xl shadow max-w-md"><p class="font-bold text-slate-800 mb-2">${escapeHtml(name)}</p><p class="text-xs text-slate-600 mb-4">구글 문서·스프레드시트 바로가기 파일입니다.${docUrl ? ' 아래 버튼을 누르면 구글 드라이브 웹에서 열립니다.' : ''}</p>${docUrl ? `<a href="${escapeHtml(docUrl)}" target="_blank" class="inline-block px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold">구글 드라이브에서 열기</a>` : ''}</div>`;
+            return;
+          }
+          blob = fileObj;
+        } else {
+          const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&supportsAllDrives=true`);
+          blob = await res.blob();
+        }
+
         const blobUrl = URL.createObjectURL(blob);
+        currentPreviewBlobUrl = blobUrl;
 
         dlBtn.href = blobUrl;
         dlBtn.download = fileName;
 
-        if (mimeType.startsWith('image/')) {
+        if ((mimeType || '').startsWith('image/')) {
           area.innerHTML = `<img src="${blobUrl}" class="max-w-full max-h-full object-contain rounded shadow" />`;
         } else if (mimeType === 'application/pdf' || fileName.toLowerCase().endsWith('.pdf')) {
           area.innerHTML = `<iframe src="${blobUrl}" class="w-full h-full rounded border bg-white"></iframe>`;
         } else {
-          area.innerHTML = `<div class="text-center p-8 bg-white rounded-xl shadow"><p class="font-bold text-slate-700 mb-2">${fileName}</p><p class="text-xs text-slate-500 mb-4">상단 [다운로드] 또는 [구글 드라이브에서 열기] 버튼을 이용해 주세요.</p></div>`;
+          area.innerHTML = `<div class="text-center p-8 bg-white rounded-xl shadow"><p class="font-bold text-slate-700 mb-2">${escapeHtml(fileName)}</p><p class="text-xs text-slate-500 mb-4">상단 [다운로드]${webViewLink ? ' 또는 [구글 드라이브에서 열기]' : ''} 버튼을 이용해 주세요.</p></div>`;
         }
       } catch (err) {
-        area.innerHTML = `<p class="text-xs text-rose-600 font-bold">미리보기 불러오기 오류: ${err.message}</p>`;
+        area.innerHTML = `<p class="text-xs text-rose-600 font-bold">미리보기 불러오기 오류: ${escapeHtml(err.message)}</p>`;
       }
     }
 
@@ -2068,20 +2791,44 @@
       document.getElementById('actionModalTitle').textContent = `${type === 'folder' ? '폴더' : '파일'} 이름 수정`;
       document.getElementById('actionModalBody').innerHTML = `
         <label class="block font-semibold text-slate-700 mb-1">새 이름 입력:</label>
-        <input type="text" id="renameInputVal" value="${oldName}" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium" />
+        <input type="text" id="renameInputVal" value="${escapeHtml(oldName)}" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium" />
       `;
       document.getElementById('actionModalConfirmBtn').onclick = async () => {
         const newName = document.getElementById('renameInputVal').value.trim();
+        if (!newName || newName === oldName) { closeModal('actionModal'); return; }
+        if (INVALID_NAME_RE.test(newName)) {
+          alert('이름에는 \\ / : * ? " < > | 문자를 사용할 수 없습니다.');
+          return;
+        }
         closeModal('actionModal');
-        if (!newName || newName === oldName) return;
 
-        setBackgroundSyncing(true, true, "Google Drive에서 이름을 변경하는 중...");
+        setBackgroundSyncing(true, true, `${getStorageLabel()}에서 이름을 변경하는 중...`);
         try {
-          await driveFetch(`https://www.googleapis.com/drive/v3/files/${itemId}?supportsAllDrives=true`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name: newName })
-          });
+          if (getEffectiveStorageMode() === 'local') {
+            const { parent, name: curName, parentSegs } = await getLocalParentAndName(itemId);
+            if (await localEntryExists(parent, newName)) {
+              throw new Error(`같은 이름('${newName}')의 항목이 이미 존재합니다.`);
+            }
+            if (type === 'folder') {
+              const dh = await parent.getDirectoryHandle(curName);
+              await localMoveOrCopyDir(dh, parent, parent, curName, newName, true);
+              const depth = parentSegs.length;
+              if (appState.currentPath.length > depth && appState.currentPath[depth].id === itemId) {
+                const newNames = appState.currentPath.map((p, i) => i === depth ? newName : p.name);
+                appState.currentPath = rebuildLocalPath(newNames);
+              }
+              clearLocalViewCache();
+            } else {
+              const fh = await parent.getFileHandle(curName);
+              await localMoveOrCopyFile(fh, parent, parent, curName, newName, true);
+            }
+          } else {
+            await driveFetch(`https://www.googleapis.com/drive/v3/files/${itemId}?supportsAllDrives=true`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name: newName })
+            });
+          }
           await refreshCurrentView(type === 'folder', true);
         } catch (err) {
           alert("이름 변경 오류: " + err.message);
@@ -2092,17 +2839,18 @@
     }
 
     function openMoveFileModal(fileId, fileName) {
-      const options = [{ id: appState.rootFolderId, label: `/${agencyConfig.rootFolderName} (최상위)` }];
+      const rootDisp = getDisplayRootName();
+      const options = [{ id: appState.rootFolderId, label: `/${rootDisp} (최상위)` }];
       appState.cachedTree.forEach(n => {
-        options.push({ id: n.id, label: `/${agencyConfig.rootFolderName}/${n.path.map(p => p.name).join('/')}` });
+        options.push({ id: n.id, label: `/${rootDisp}/${n.path.map(p => p.name).join('/')}` });
       });
       options.sort((a, b) => a.label.localeCompare(b.label, 'ko'));
 
       document.getElementById('actionModalTitle').textContent = `서류 이동: ${fileName}`;
       document.getElementById('actionModalBody').innerHTML = `
-        <label class="block font-semibold text-slate-700 mb-1">이동할 구글 드라이브 폴더 선택:</label>
+        <label class="block font-semibold text-slate-700 mb-1">이동할 폴더 선택:</label>
         <select id="moveTargetSelect" class="w-full border border-slate-300 rounded-lg px-2.5 py-2">
-          ${options.map(o => `<option value="${o.id}">${o.label}</option>`).join('')}
+          ${options.map(o => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.label)}</option>`).join('')}
         </select>
       `;
       document.getElementById('actionModalConfirmBtn').onclick = async () => {
@@ -2113,9 +2861,24 @@
 
         setBackgroundSyncing(true, true, "서류를 대상 폴더로 이동하는 중...");
         try {
-          await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?addParents=${destFolderId}&removeParents=${oldParentId}&supportsAllDrives=true`, {
-            method: 'PATCH'
-          });
+          if (getEffectiveStorageMode() === 'local') {
+            const { parent: srcParent, name: curName } = await getLocalParentAndName(fileId);
+            const destDir = await getLocalDirHandleById(destFolderId);
+            const existing = await localEntryExists(destDir, curName);
+            if (existing === 'folder') {
+              throw new Error(`대상 폴더에 같은 이름의 폴더('${curName}')가 있습니다.`);
+            }
+            if (existing === 'file' && !confirm(`대상 폴더에 '${curName}' 파일이 이미 있습니다. 덮어쓰시겠습니까?`)) {
+              setBackgroundSyncing(false, false);
+              return;
+            }
+            const fh = await srcParent.getFileHandle(curName);
+            await localMoveOrCopyFile(fh, srcParent, destDir, curName, curName, false);
+          } else {
+            await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?addParents=${destFolderId}&removeParents=${oldParentId}&supportsAllDrives=true`, {
+              method: 'PATCH'
+            });
+          }
           await refreshCurrentView(false, true);
         } catch (err) {
           alert("파일 이동 오류: " + err.message);
@@ -2126,15 +2889,26 @@
     }
 
     async function deleteItem(itemId, type, name) {
-      if (!confirm(`정말 '${name}' ${type === 'folder' ? '폴더(하위 항목 포함)' : '파일'}을 구글 드라이브 휴지통으로 이동하시겠습니까?`)) return;
+      const isLocal = getEffectiveStorageMode() === 'local';
+      const msg = isLocal
+        ? `정말 '${name}' ${type === 'folder' ? '폴더(하위 항목 포함)' : '파일'}을 PC 로컬 폴더에서 삭제하시겠습니까?\n(Google Drive 데스크톱 앱과 연동된 경우 드라이브에서도 삭제됩니다)`
+        : `정말 '${name}' ${type === 'folder' ? '폴더(하위 항목 포함)' : '파일'}을 구글 드라이브 휴지통으로 이동하시겠습니까?`;
+      if (!confirm(msg)) return;
 
-      setBackgroundSyncing(true, true, "구글 드라이브 휴지통으로 이동하는 중...");
+      setBackgroundSyncing(true, true, isLocal ? "로컬 폴더에서 삭제하는 중..." : "구글 드라이브 휴지통으로 이동하는 중...");
       try {
-        await driveFetch(`https://www.googleapis.com/drive/v3/files/${itemId}?supportsAllDrives=true`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ trashed: true })
-        });
+        if (isLocal) {
+          if (!itemId || itemId === LOCAL_ROOT_ID) throw new Error('루트 폴더는 삭제할 수 없습니다.');
+          const { parent, name: entryName } = await getLocalParentAndName(itemId);
+          await parent.removeEntry(entryName, { recursive: type === 'folder' });
+          if (type === 'folder') clearLocalViewCache();
+        } else {
+          await driveFetch(`https://www.googleapis.com/drive/v3/files/${itemId}?supportsAllDrives=true`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ trashed: true })
+          });
+        }
         await refreshCurrentView(type === 'folder', true);
       } catch (err) {
         alert("삭제 오류: " + err.message);
@@ -2354,8 +3128,8 @@
                 <a href="./toji-permit/index.html?dealId=${deal.id}" target="_blank" class="px-2.5 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 rounded-lg text-xs font-bold transition flex items-center gap-1">
                   <span>🏛️ 허가신청서 8P 자동완성</span>
                 </a>
-                <button onclick="createDriveFolderForDeal('${deal.id}')" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-2xs" title="구글 드라이브에 이 거래 전용 폴더 및 표준 서류함 4개 자동 생성">
-                  <span>📁 Drive 폴더 생성</span>
+                <button onclick="createDriveFolderForDeal('${deal.id}')" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-2xs" title="작업 폴더(02_계약진행_잔금관리)에 이 거래 전용 폴더 및 표준 5대 서류함 자동 생성">
+                  <span>📁 거래 폴더 생성</span>
                 </button>
               </div>
 
@@ -2380,8 +3154,8 @@
       renderDealListInModal();
       const stageName = (window.DealStore.DEAL_STAGES[newStage] || {}).label || newStage;
       alert(`거래 진행 상태가 '${stageName}'(으)로 업데이트되었습니다.`);
-      if (accessToken && appState.rootFolderId) {
-        pushLocalDealsToGoogleDrive(true).catch(e => console.warn(e));
+      if (isStorageConnected()) {
+        pushLocalDealsToStorage(true).catch(e => console.warn(e));
       }
     }
 
@@ -2391,7 +3165,7 @@
         alert('등록된 거래 내역이 없습니다.');
         return;
       }
-      if (confirm(`현재 저장된 모든 거래 내역(${list.length}건)을 완전히 삭제하시겠습니까?\n\n※ Google Drive 클라우드 백업 파일도 함께 비워지며 복구할 수 없습니다.`)) {
+      if (confirm(`현재 저장된 모든 거래 내역(${list.length}건)을 완전히 삭제하시겠습니까?\n\n※ 연결된 작업 폴더(${getStorageLabel()})의 백업 파일(realty_deals.json)도 함께 비워지며 복구할 수 없습니다.`)) {
         if (window.DealStore && window.DealStore.clearAllDeals) {
           window.DealStore.clearAllDeals();
         } else {
@@ -2400,11 +3174,11 @@
         updateDealCountBadges();
         renderDealListInModal();
 
-        if (accessToken && appState.rootFolderId) {
+        if (isStorageConnected()) {
           try {
-            await pushLocalDealsToGoogleDrive(true);
+            await pushLocalDealsToStorage(true);
           } catch (e) {
-            console.warn('[ClearAll] Failed to clear deals on Google Drive:', e);
+            console.warn('[ClearAll] Failed to clear deals on storage:', e);
           }
         }
         alert('모든 거래 내역이 완전히 초기화되었습니다.');
@@ -2412,104 +3186,31 @@
     }
 
     function createSampleDealInModal() {
-      // 샘플 생성 비활성화
       alert('샘플 데이터 생성이 제거되었습니다. 상단의 [✨ 새 매매약정서 작성]을 클릭하여 실제 거래를 작성하세요.');
     }
 
-    // 로컬 거래 목록을 Google Drive에 즉시 강제 덮어쓰기 (삭제/비우기/상태변경 반영용)
-    async function pushLocalDealsToGoogleDrive(isSilent = false) {
-      if (!window.DealStore || !accessToken || !appState.rootFolderId) return;
-      const rootId = appState.rootFolderId;
-      const fileName = 'realty_deals.json';
-      const q = encodeURIComponent(`name='${fileName}' and '${rootId}' in parents and trashed=false`);
-      const searchRes = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&supportsAllDrives=true`);
-      const searchData = await searchRes.json();
-
-      let fileId = null;
-      if (searchData.files && searchData.files.length > 0) {
-        fileId = searchData.files[0].id;
-      }
+    // 로컬 거래 목록을 연결된 저장소(PC 로컬 폴더 또는 Google Drive)에 즉시 강제 덮어쓰기
+    async function pushLocalDealsToStorage(isSilent = false) {
+      if (!window.DealStore || !isStorageConnected()) return;
 
       const allDeals = window.DealStore.listDeals();
       const jsonBody = JSON.stringify(allDeals, null, 2);
 
-      if (fileId) {
-        await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media&supportsAllDrives=true`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json; charset=utf-8' },
-          body: jsonBody
-        });
+      if (getEffectiveStorageMode() === 'local') {
+        const fh = await localRootHandle.getFileHandle(DEALS_FILE_NAME, { create: true });
+        const writable = await fh.createWritable();
+        await writable.write(new Blob([jsonBody], { type: 'application/json;charset=utf-8' }));
+        await writable.close();
       } else {
-        const form = new FormData();
-        form.append('metadata', new Blob([JSON.stringify({
-          name: fileName,
-          parents: [rootId],
-          mimeType: 'application/json'
-        })], { type: 'application/json' }));
-        form.append('file', new Blob([jsonBody], { type: 'application/json' }));
-
-        await driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name&supportsAllDrives=true', {
-          method: 'POST',
-          body: form
-        });
-      }
-
-      localStorage.setItem('realty_last_drive_sync', new Date().toISOString());
-      updateDealCountBadges();
-      updateSyncStatusTextUI();
-      renderDealListInModal();
-
-      if (!isSilent) {
-        alert(`Google Drive 거래 데이터 업데이트 완료 (저장된 거래: ${allDeals.length}건)`);
-      }
-    }
-
-    // Step 4: Google Drive 클라우드 거래 동기화
-    async function syncDealsWithGoogleDrive(isSilent = false) {
-      if (!window.DealStore) return;
-      if (!accessToken || !appState.rootFolderId) {
-        if (!isSilent) {
-          alert('먼저 상단 [Google Drive 로그인 연결] 버튼을 눌러 구글 계정을 연결해 주세요.');
-        }
-        return;
-      }
-
-      const syncBtn = document.getElementById('btnDealDriveSync');
-      if (syncBtn) {
-        syncBtn.disabled = true;
-        syncBtn.textContent = '☁️ 동기화 중...';
-      }
-
-      try {
         const rootId = appState.rootFolderId;
-        const fileName = 'realty_deals.json';
-        const q = encodeURIComponent(`name='${fileName}' and '${rootId}' in parents and trashed=false`);
-        const searchRes = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&supportsAllDrives=true`);
+        const q = encodeURIComponent(`name='${DEALS_FILE_NAME}' and '${rootId}' in parents and trashed=false`);
+        const searchRes = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&supportsAllDrives=true`);
         const searchData = await searchRes.json();
 
-        let driveDeals = [];
         let fileId = null;
-
         if (searchData.files && searchData.files.length > 0) {
           fileId = searchData.files[0].id;
-          const contentRes = await driveFetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&supportsAllDrives=true`);
-          const text = await contentRes.text();
-          try {
-            driveDeals = JSON.parse(text);
-          } catch (e) {
-            console.warn('[Sync] Failed to parse drive deals JSON:', e);
-            driveDeals = [];
-          }
         }
-
-        // 1. 드라이브 내용과 로컬 내용을 머지 (삭제된 거래는 DealStore 내부에서 자동 필터링됨)
-        if (driveDeals && driveDeals.length > 0) {
-          window.DealStore._mergeImportedData(driveDeals, false);
-        }
-
-        // 2. 머지된 최신 전체 목록(삭제건 제외)을 드라이브로 업로드하여 클라우드 파일도 최신화
-        const allDeals = window.DealStore.listDeals();
-        const jsonBody = JSON.stringify(allDeals, null, 2);
 
         if (fileId) {
           await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media&supportsAllDrives=true`, {
@@ -2520,7 +3221,7 @@
         } else {
           const form = new FormData();
           form.append('metadata', new Blob([JSON.stringify({
-            name: fileName,
+            name: DEALS_FILE_NAME,
             parents: [rootId],
             mimeType: 'application/json'
           })], { type: 'application/json' }));
@@ -2531,33 +3232,167 @@
             body: form
           });
         }
+      }
 
-        localStorage.setItem('realty_last_drive_sync', new Date().toISOString());
-        updateDealCountBadges();
-        updateSyncStatusTextUI();
-        renderDealListInModal();
+      localStorage.setItem('realty_last_drive_sync', new Date().toISOString());
+      updateDealCountBadges();
+      updateSyncStatusTextUI();
+      renderDealListInModal();
 
+      if (!isSilent) {
+        alert(`${getStorageLabel()} 거래 데이터 업데이트 완료 (저장된 거래: ${allDeals.length}건)`);
+      }
+    }
+
+    // Step 4: 작업 폴더(PC 로컬 폴더 / Google Drive) 거래 양방향 동기화 + 충돌 사본 자동 병합
+    async function syncDealsWithStorage(isSilent = false) {
+      if (!window.DealStore) return;
+      if (!isStorageConnected()) {
         if (!isSilent) {
-          alert(`Google Drive 거래 데이터 동기화 완료!\n총 ${allDeals.length}건의 거래가 안전하게 클라우드와 동기화되었습니다.`);
+          alert('먼저 상단에서 작업 폴더(PC 로컬 폴더 또는 Google Drive)를 연결해 주세요.');
+        }
+        return;
+      }
+
+      const syncBtn = document.getElementById('btnDealDriveSync');
+      if (syncBtn) {
+        syncBtn.disabled = true;
+        syncBtn.textContent = '🔄 동기화 중...';
+      }
+
+      try {
+        if (getEffectiveStorageMode() === 'local') {
+          const dealFiles = [];
+          for await (const [name, h] of localRootHandle.entries()) {
+            if (h.kind === 'file' && (name === DEALS_FILE_NAME || DEALS_CONFLICT_RE.test(name))) {
+              dealFiles.push({ name, handle: h });
+            }
+          }
+
+          for (const df of dealFiles) {
+            try {
+              const fileObj = await df.handle.getFile();
+              const parsed = JSON.parse(await fileObj.text());
+              if (Array.isArray(parsed) && parsed.length > 0) {
+                window.DealStore._mergeImportedData(parsed, false);
+              }
+            } catch (e) {
+              console.warn(`[Sync:Local] ${df.name} 파싱 실패:`, e);
+            }
+          }
+
+          const allDeals = window.DealStore.listDeals();
+          const jsonBody = JSON.stringify(allDeals, null, 2);
+          const fh = await localRootHandle.getFileHandle(DEALS_FILE_NAME, { create: true });
+          const writable = await fh.createWritable();
+          await writable.write(new Blob([jsonBody], { type: 'application/json;charset=utf-8' }));
+          await writable.close();
+
+          // 병합 완료된 충돌 사본 정리
+          for (const df of dealFiles) {
+            if (df.name !== DEALS_FILE_NAME) {
+              try { await localRootHandle.removeEntry(df.name); } catch (e) { }
+            }
+          }
+
+          localStorage.setItem('realty_last_drive_sync', new Date().toISOString());
+          updateDealCountBadges();
+          updateSyncStatusTextUI();
+          renderDealListInModal();
+
+          if (!isSilent) {
+            alert(`PC 로컬 폴더 거래 데이터 동기화 완료!\n총 ${allDeals.length}건의 거래가 안전하게 동기화되었습니다.`);
+          }
+        } else {
+          const rootId = appState.rootFolderId;
+          const q = encodeURIComponent(`(name='${DEALS_FILE_NAME}' or name contains 'realty_deals (') and '${rootId}' in parents and trashed=false`);
+          const searchRes = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&supportsAllDrives=true`);
+          const searchData = await searchRes.json();
+          const files = (searchData.files || []).filter(f => f.name === DEALS_FILE_NAME || DEALS_CONFLICT_RE.test(f.name));
+
+          let canonicalId = null;
+          const extraIds = [];
+
+          for (const f of files) {
+            if (f.name === DEALS_FILE_NAME && !canonicalId) canonicalId = f.id;
+            else extraIds.push(f.id);
+
+            try {
+              const contentRes = await driveFetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media&supportsAllDrives=true`);
+              const parsed = JSON.parse(await contentRes.text());
+              if (Array.isArray(parsed) && parsed.length > 0) {
+                window.DealStore._mergeImportedData(parsed, false);
+              }
+            } catch (e) {
+              console.warn(`[Sync:GDrive] ${f.name} 파싱 실패:`, e);
+            }
+          }
+
+          const allDeals = window.DealStore.listDeals();
+          const jsonBody = JSON.stringify(allDeals, null, 2);
+
+          if (canonicalId) {
+            await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${canonicalId}?uploadType=media&supportsAllDrives=true`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json; charset=utf-8' },
+              body: jsonBody
+            });
+          } else {
+            const form = new FormData();
+            form.append('metadata', new Blob([JSON.stringify({
+              name: DEALS_FILE_NAME,
+              parents: [rootId],
+              mimeType: 'application/json'
+            })], { type: 'application/json' }));
+            form.append('file', new Blob([jsonBody], { type: 'application/json' }));
+
+            await driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name&supportsAllDrives=true', {
+              method: 'POST',
+              body: form
+            });
+          }
+
+          // 병합 완료된 드라이브 충돌 사본 휴지통 이동
+          for (const cid of extraIds) {
+            try {
+              await driveFetch(`https://www.googleapis.com/drive/v3/files/${cid}?supportsAllDrives=true`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ trashed: true })
+              });
+            } catch (e) { }
+          }
+
+          localStorage.setItem('realty_last_drive_sync', new Date().toISOString());
+          updateDealCountBadges();
+          updateSyncStatusTextUI();
+          renderDealListInModal();
+
+          if (!isSilent) {
+            alert(`Google Drive 거래 데이터 동기화 완료!\n총 ${allDeals.length}건의 거래가 안전하게 클라우드와 동기화되었습니다.`);
+          }
         }
       } catch (err) {
-        console.error('[Sync] Drive deals sync error:', err);
+        console.error('[Sync] deals sync error:', err);
         if (!isSilent) {
-          alert('Google Drive 거래 동기화 오류: ' + err.message);
+          alert(`${getStorageLabel()} 거래 동기화 오류: ` + err.message);
         }
       } finally {
         if (syncBtn) {
           syncBtn.disabled = false;
-          syncBtn.textContent = '☁️ Google Drive 동기화';
+          syncBtn.textContent = '🔄 작업 폴더 동기화';
         }
       }
     }
 
-    // Step 5: 약정 체결 시 거래 전용 구글 드라이브 폴더 및 표준 서류 하위폴더 4개 자동 생성
+    const pushLocalDealsToGoogleDrive = pushLocalDealsToStorage;
+    const syncDealsWithGoogleDrive = syncDealsWithStorage;
+
+    // Step 5: 약정 체결 시 거래 전용 폴더 및 표준 5대 서류함 자동 생성
     async function createDriveFolderForDeal(dealId) {
       if (!window.DealStore) return;
-      if (!accessToken || !appState.rootFolderId) {
-        alert('먼저 상단 [Google Drive 로그인 연결] 버튼을 눌러 구글 드라이브에 연결해 주세요.');
+      if (!isStorageConnected()) {
+        alert('먼저 상단에서 작업 폴더(PC 로컬 폴더 또는 Google Drive)를 연결해 주세요.');
         return;
       }
 
@@ -2567,7 +3402,6 @@
         return;
       }
 
-      // 폴더명 포맷: YYYYMMDD_법정동_단지명_동호수
       let folderName = deal.title;
       if (!folderName) {
         folderName = window.DealStore.generateStandardFileName(deal, '').replace(/_$/, '');
@@ -2576,12 +3410,11 @@
         folderName = `거래_${deal.id}`;
       }
 
-      // 서류통합관리와 동일한 표준 5대 서류함 사용 (매매약정서는 '03_계약서_확인설명서'에 포함)
       const standardSubfolders = (agencyConfig.propSubfolders && agencyConfig.propSubfolders.length > 0)
         ? [...agencyConfig.propSubfolders]
         : [...DEFAULT_CONFIG.propSubfolders];
 
-      if (!confirm(`Google Drive [02_계약진행_잔금관리] 하위에\n'${folderName}' 거래 전용 폴더 및 표준 서류함(${standardSubfolders.length}개)을 생성하시겠습니까?\n\n※ 매매약정서는 '03_계약서_확인설명서' 서류함에 포함됩니다.`)) {
+      if (!confirm(`${getStorageLabel()} [02_계약진행_잔금관리] 하위에\n'${folderName}' 거래 전용 폴더 및 표준 서류함(${standardSubfolders.length}개)을 생성하시겠습니까?\n\n※ 매매약정서는 '03_계약서_확인설명서' 서류함에 포함됩니다.`)) {
         return;
       }
 
@@ -2589,25 +3422,20 @@
       setBackgroundSyncing(true, true, `'${folderName}' 거래 폴더 및 표준 서류함 생성 중...`);
 
       try {
-        // 1. 계약진행_잔금관리 루트 확보
         const contractsRoot = await findOrCreateFolderByName(appState.rootFolderId, '02_계약진행_잔금관리');
-
-        // 2. 해당 물건 거래 폴더 확보
         const propFolder = await findOrCreateFolderByName(contractsRoot.id, folderName);
 
-        // 3. 서류통합관리와 동일한 표준 서류 하위폴더 자동 생성
         for (const sub of standardSubfolders) {
           await findOrCreateFolderByName(propFolder.id, sub);
         }
 
-        // 4. 탐색기 화면을 새로 생성된 거래 폴더로 이동 및 새로고침
         appState.currentPath = [
           { id: contractsRoot.id, name: contractsRoot.name },
           { id: propFolder.id, name: propFolder.name }
         ];
 
         await refreshCurrentView(true, true);
-        alert(`📁 Google Drive에 거래 폴더 생성이 완료되었습니다!\n\n위치: 02_계약진행_잔금관리 > ${folderName}\n표준 서류함: ${standardSubfolders.join(', ')}\n\n※ 매매약정서는 '03_계약서_확인설명서' 서류함에 함께 보관하실 수 있습니다.`);
+        alert(`📁 ${getStorageLabel()}에 거래 폴더 생성이 완료되었습니다!\n\n위치: 02_계약진행_잔금관리 > ${folderName}\n표준 서류함: ${standardSubfolders.join(', ')}\n\n※ 매매약정서는 '03_계약서_확인설명서' 서류함에 함께 보관하실 수 있습니다.`);
       } catch (err) {
         alert('거래 폴더 생성 오류: ' + err.message);
         setBackgroundSyncing(false, false);
@@ -2639,8 +3467,8 @@
         updateDealCountBadges();
         renderDealListInModal();
         alert(`거래 데이터 복원 완료!\n총 ${res.total}건 (신규 추가: ${res.added}건, 갱신: ${res.updated}건)`);
-        if (accessToken && appState.rootFolderId) {
-          pushLocalDealsToGoogleDrive(true).catch(e => console.warn(e));
+        if (isStorageConnected()) {
+          pushLocalDealsToStorage(true).catch(e => console.warn(e));
         }
       } catch (err) {
         alert('JSON 복원 실패: ' + err.message);
@@ -2653,20 +3481,38 @@
       if (!window.DealStore) return;
       const deal = window.DealStore.getDeal(dealId);
       const title = (deal && deal.title) || dealId;
-      if (!confirm(`정말 '${title}' 거래 데이터를 삭제하시겠습니까?\n(로컬 저장소 및 Google Drive 클라우드에서 영구 삭제됩니다)`)) {
+      if (!confirm(`정말 '${title}' 거래 데이터를 삭제하시겠습니까?\n(로컬 저장소 및 ${getStorageLabel()} 백업에서 영구 삭제됩니다)`)) {
         return;
       }
       window.DealStore.deleteDeal(dealId);
       updateDealCountBadges();
       renderDealListInModal();
-      if (accessToken && appState.rootFolderId) {
+      if (isStorageConnected()) {
         try {
-          await pushLocalDealsToGoogleDrive(true);
+          await pushLocalDealsToStorage(true);
         } catch (e) {
-          console.warn('[Delete] Failed to push deletion to Google Drive:', e);
+          console.warn('[Delete] Failed to push deletion to storage:', e);
         }
       }
     }
+
+    // 다른 탭(매매약정서/토지거래허가서)에서 거래 데이터 저장 시 즉시 동기화 반영
+    let crossTabSyncTimer = null;
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'realty_deals') {
+        updateDealCountBadges();
+        const modal = document.getElementById('dealManagerModal');
+        if (modal && !modal.classList.contains('hidden')) {
+          renderDealListInModal();
+        }
+        if (isStorageConnected()) {
+          clearTimeout(crossTabSyncTimer);
+          crossTabSyncTimer = setTimeout(() => {
+            pushLocalDealsToStorage(true).catch(err => console.warn('[CrossTabSync] 자동 반영 실패:', err));
+          }, 800);
+        }
+      }
+    });
 
     applyConfigToUI();
     renderBreadcrumb();
@@ -2677,7 +3523,14 @@
       openModal('welcomeModal');
     }
 
-    window.addEventListener('load', initGisClient);
+    window.addEventListener('load', () => {
+      initGisClient();
+      if (getEffectiveStorageMode() === 'local') {
+        initLocalStorageMode();
+      } else if (!restoreCachedGDriveSession()) {
+        updateAuthUI(false);
+      }
+    });
   </script>
 
   <!-- 모달 8: 통합 거래 관리 (매매약정서 ↔ 토지거래허가 연동) -->
@@ -2707,10 +3560,10 @@
           <span id="dealModalSyncStatusText" class="text-slate-500 font-medium flex items-center gap-1.5">
             <span>💾 로컬 브라우저 저장됨</span>
           </span>
-          <button onclick="syncDealsWithGoogleDrive(false)" id="btnDealDriveSync"
+          <button onclick="syncDealsWithStorage(false)" id="btnDealDriveSync"
             class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-bold flex items-center gap-1 shadow-xs transition"
-            title="구글 드라이브와 거래 목록 양방향 자동 동기화">
-            <span>☁️ Google Drive 동기화</span>
+            title="연결된 작업 폴더/구글 드라이브와 거래 목록 양방향 자동 동기화">
+            <span>🔄 작업 폴더 동기화</span>
           </button>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
@@ -2778,7 +3631,7 @@
       <!-- 하단 상태 바 & 닫기 -->
       <div class="px-5 py-3 bg-white border-t border-slate-200 flex items-center justify-between gap-2">
         <div class="text-[11px] text-slate-500">
-          💡 각 거래 카드의 <strong>[📁 Drive 폴더 생성]</strong>을 클릭하면 02_계약진행_잔금관리 하위에 표준 서류 보관함이 즉시 자동 생성됩니다.
+          💡 각 거래 카드의 <strong>[📁 거래 폴더 생성]</strong>을 클릭하면 02_계약진행_잔금관리 하위에 표준 5대 서류 보관함이 즉시 자동 생성됩니다.
         </div>
         <button onclick="closeModal('dealManagerModal')"
           class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition">
